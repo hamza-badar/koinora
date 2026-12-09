@@ -163,21 +163,32 @@ export function TransactionForm({
 
       <div className="space-y-2">
         <Label htmlFor="screenshot">Transaction screenshot (optional)</Label>
-        <Input
-          id="screenshot"
-          type="file"
-          accept="image/png,image/jpeg,image/webp"
-          onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-        />
-        {file ? (
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <Input
+            id="screenshot"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+            className="sm:flex-1"
+          />
           <Button
             type="button"
             onClick={extractFromScreenshot}
-            disabled={extracting}
+            disabled={!file || extracting}
+            className="shrink-0"
           >
             {extracting ? "Extracting…" : "Extract with Gemini"}
           </Button>
-        ) : null}
+        </div>
+        {!file ? (
+          <p className="text-xs text-muted-foreground">
+            Choose a receipt screenshot to enable extraction.
+          </p>
+        ) : (
+          <p className="text-xs text-muted-foreground">
+            Selected: {file.name}
+          </p>
+        )}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">

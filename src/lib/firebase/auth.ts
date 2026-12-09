@@ -1,5 +1,6 @@
 import "server-only";
 
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
@@ -13,6 +14,9 @@ import type { Profile, UserRole } from "@/types/database";
 
 /** Deduped per request — layout + page share one verify + profile fetch. */
 export const getSessionUser = cache(async () => {
+  // Firebase cookie verify uses Date.now(); opt out of prerender shell.
+  await io();
+
   const cookieStore = await cookies();
   const session = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   if (!session) return null;
