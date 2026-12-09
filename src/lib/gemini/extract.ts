@@ -1,6 +1,9 @@
 import "server-only";
 
-import { getGeminiClient, getGeminiModel } from "@/lib/gemini/client";
+import {
+  getGeminiClient,
+  getGeminiModelCandidates,
+} from "@/lib/gemini/client";
 import {
   aiExtractionSchema,
   type AiExtractionResult,
@@ -87,6 +90,49 @@ async function sleep(ms: number) {
   await new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+async function generateOnce(
+  ai: ReturnType<typeof getGeminiClient>,
+  model: string,
+  input: ExtractionInput,
+) {
+  const response = await ai.models.generateContent({
+    model,
+    contents: [
+      {
+        role: "user",
+        parts: [
+          { text: EXTRACTION_PROMPT },
+          {
+            inlineData: {
+              mimeType: input.mimeType,
+              data: input.base64Data,
+            },
+          },
+        ],
+      },
+    ],
+    config: {
+      temperature: 0.1,
+      responseMimeType: "application/json",
+    },
+  });
+
+  const text = response.text?.trim() ?? "";
+  if (!text) {
+    throw new Error("Gemini returned an empty extraction response");
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    const cleaned = text.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+    parsed = JSON.parse(cleaned);
+  }
+
+  return aiExtractionSchema.parse(parsed);
+}
+
 export async function extractTransactionFromScreenshot(
   input: ExtractionInput,
 ): Promise<{
@@ -96,70 +142,44 @@ export async function extractTransactionFromScreenshot(
 }> {
   const started = Date.now();
   const ai = getGeminiClient();
-  const model = getGeminiModel();
-  const maxAttempts = 3;
-
+  const models = getGeminiModelCandidates();
   let lastError: unknown;
 
-  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-    try {
-      const response = await ai.models.generateContent({
-        model,
-        contents: [
-          {
-            role: "user",
-            parts: [
-              { text: EXTRACTION_PROMPT },
-              {
-                inlineData: {
-                  mimeType: input.mimeType,
-                  data: input.base64Data,
-                },
-              },
-            ],
-          },
-        ],
-        config: {
-          temperature: 0.1,
-          responseMimeType: "application/json",
-        },
-      });
-
-      const text = response.text?.trim() ?? "";
-      if (!text) {
-        throw new Error("Gemini returned an empty extraction response");
-      }
-
-      let parsed: unknown;
+  for (const model of models) {
+    // One quick retry per model on transient overload
+    for (let attempt = 1; attempt <= 2; attempt++) {
       try {
-        parsed = JSON.parse(text);
-      } catch {
-        const cleaned = text
-          .replace(/^```json\s*/i, "")
-          .replace(/```$/i, "")
-          .trim();
-        parsed = JSON.parse(cleaned);
+        const result = await generateOnce(ai, model, input);
+        return {
+          result,
+          model,
+          durationMs: Date.now() - started,
+        };
+      } catch (error) {
+        lastError = error;
+        if (attempt < 2 && isTransientGeminiError(error)) {
+          await sleep(400 * attempt);
+          continue;
+        }
+        // Try next model on overload / not found
+        if (
+          isTransientGeminiError(error) ||
+          /not found|NOT_FOUND|invalid model/i.test(
+            error instanceof Error ? error.message : String(error),
+          )
+        ) {
+          break;
+        }
+        throw error instanceof Error
+          ? error
+          : new Error("Gemini extraction failed");
       }
-
-      const result = aiExtractionSchema.parse(parsed);
-      return {
-        result,
-        model,
-        durationMs: Date.now() - started,
-      };
-    } catch (error) {
-      lastError = error;
-      if (attempt < maxAttempts && isTransientGeminiError(error)) {
-        await sleep(700 * attempt);
-        continue;
-      }
-      break;
     }
   }
 
   if (isTransientGeminiError(lastError)) {
     throw new Error(
-      "Gemini is temporarily overloaded. Please try Extract with Gemini again in a moment.",
+      "All Gemini free models are temporarily overloaded. Wait a minute and try Extract again — or set GEMINI_MODEL=gemini-3.1-flash-lite in .env.local.",
     );
   }
 

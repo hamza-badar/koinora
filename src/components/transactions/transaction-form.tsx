@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { PaymentMethod, TransactionType } from "@/types/enums";
+import type { TransactionExtractionSnapshot } from "@/types/database";
 import {
   paymentMethodLabel,
   transactionTypeLabel,
@@ -31,7 +32,18 @@ export function TransactionForm({
     new Date().toISOString().slice(0, 16),
   );
   const [reference, setReference] = useState("");
+  const [utr, setUtr] = useState("");
+  const [externalTxnId, setExternalTxnId] = useState("");
+  const [senderName, setSenderName] = useState("");
+  const [receiverName, setReceiverName] = useState("");
+  const [senderAccount, setSenderAccount] = useState("");
+  const [receiverAccount, setReceiverAccount] = useState("");
+  const [bankName, setBankName] = useState("");
+  const [upiId, setUpiId] = useState("");
+  const [receiptStatus, setReceiptStatus] = useState("");
   const [notes, setNotes] = useState("");
+  const [extractionSnapshot, setExtractionSnapshot] =
+    useState<TransactionExtractionSnapshot | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [extracting, setExtracting] = useState(false);
 
@@ -48,19 +60,42 @@ export function TransactionForm({
         toast.error(json.error ?? "Extraction failed");
         return;
       }
-      const extraction = json.extraction;
+      const extraction = json.extraction as TransactionExtractionSnapshot;
+      setExtractionSnapshot(extraction);
+
       if (extraction.amount != null) setAmount(String(extraction.amount));
       if (extraction.transaction_date) {
         const rawTime = extraction.transaction_time ?? "12:00";
-        const time = rawTime.slice(0, 5);
+        const time = String(rawTime).slice(0, 5);
         setTransactionDate(`${extraction.transaction_date}T${time}`);
       }
-      // Prefer UTR (settlement id), then UPI/app transaction id
-      const reference =
-        extraction.utr_number ||
-        extraction.transaction_id ||
-        extraction.reference_number;
-      if (reference) setReference(String(reference));
+
+      if (extraction.utr_number) setUtr(String(extraction.utr_number));
+      if (extraction.transaction_id) {
+        setExternalTxnId(String(extraction.transaction_id));
+      }
+      if (extraction.reference_number) {
+        setReference(String(extraction.reference_number));
+      } else if (extraction.transaction_id && !extraction.utr_number) {
+        setReference(String(extraction.transaction_id));
+      }
+
+      if (extraction.sender_name) setSenderName(String(extraction.sender_name));
+      if (extraction.receiver_name) {
+        setReceiverName(String(extraction.receiver_name));
+      }
+      if (extraction.sender_account_masked) {
+        setSenderAccount(String(extraction.sender_account_masked));
+      }
+      if (extraction.receiver_account_masked) {
+        setReceiverAccount(String(extraction.receiver_account_masked));
+      }
+      if (extraction.bank_name) setBankName(String(extraction.bank_name));
+      if (extraction.upi_id) setUpiId(String(extraction.upi_id));
+      if (extraction.transaction_status) {
+        setReceiptStatus(String(extraction.transaction_status));
+      }
+      if (extraction.description) setNotes(String(extraction.description));
 
       if (extraction.payment_method) {
         const method = String(extraction.payment_method)
@@ -78,32 +113,35 @@ export function TransactionForm({
           ].includes(method)
         ) {
           setPaymentMethod(method as PaymentMethod);
-        } else if (/UPI|GPAY|PHONEPE|PAYTM|BHIM/i.test(extraction.payment_method)) {
+        } else if (/UPI|GPAY|PHONEPE|PAYTM|BHIM/i.test(String(extraction.payment_method))) {
           setPaymentMethod("UPI");
         }
       }
 
-      const noteParts = [
-        extraction.description,
-        extraction.receiver_name
-          ? `To: ${extraction.receiver_name}`
-          : null,
-        extraction.sender_name ? `From: ${extraction.sender_name}` : null,
-        extraction.upi_id ? `UPI: ${extraction.upi_id}` : null,
-        extraction.bank_name ? `Bank: ${extraction.bank_name}` : null,
-        extraction.transaction_status
-          ? `Status: ${extraction.transaction_status}`
-          : null,
-      ].filter(Boolean);
-      if (noteParts.length) setNotes(noteParts.join(" · "));
-
-      toast.success("Review the extracted fields before submitting");
+      toast.success("Review every extracted field before submitting");
       if (json.privacy_notice) toast.message(json.privacy_notice);
     } catch {
       toast.error("Extraction request failed");
     } finally {
       setExtracting(false);
     }
+  }
+
+  function resetForm() {
+    setAmount("");
+    setReference("");
+    setUtr("");
+    setExternalTxnId("");
+    setSenderName("");
+    setReceiverName("");
+    setSenderAccount("");
+    setReceiverAccount("");
+    setBankName("");
+    setUpiId("");
+    setReceiptStatus("");
+    setNotes("");
+    setExtractionSnapshot(null);
+    setFile(null);
   }
 
   function onSubmit(e: React.FormEvent) {
@@ -117,7 +155,17 @@ export function TransactionForm({
         transaction_type: transactionType,
         payment_method: paymentMethod,
         transaction_reference: reference || null,
+        utr_number: utr || null,
+        sender_name: senderName || null,
+        receiver_name: receiverName || null,
+        sender_account_masked: senderAccount || null,
+        receiver_account_masked: receiverAccount || null,
+        bank_name: bankName || null,
+        upi_id: upiId || null,
+        external_transaction_id: externalTxnId || null,
+        receipt_status: receiptStatus || null,
         description: notes || null,
+        extraction_snapshot: extractionSnapshot,
         idempotency_key: idempotencyKey,
       });
 
@@ -127,10 +175,7 @@ export function TransactionForm({
       }
 
       toast.success("Transaction submitted for confirmation");
-      setAmount("");
-      setReference("");
-      setNotes("");
-      setFile(null);
+      resetForm();
     });
   }
 
@@ -150,13 +195,13 @@ export function TransactionForm({
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <div className="rounded-xl border border-border bg-muted/30 p-4 text-sm text-muted-foreground">
-        Optional: pick a receipt screenshot and run Extract with Gemini to fill
-        the form. The image is processed in memory only — it is not uploaded or
-        stored. AI output is never proof of payment and never updates balances.
+        Optional: pick a receipt screenshot and run Extract with Gemini. All
+        extracted fields fill this form and are stored with the transaction
+        (the image itself is not saved).
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="screenshot">Receipt screenshot for extract (optional)</Label>
+        <Label htmlFor="screenshot">Receipt screenshot for extract</Label>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <Input
             id="screenshot"
@@ -174,15 +219,6 @@ export function TransactionForm({
             {extracting ? "Extracting…" : "Extract with Gemini"}
           </Button>
         </div>
-        {!file ? (
-          <p className="text-xs text-muted-foreground">
-            Choose a receipt screenshot to enable extraction. Nothing is saved.
-          </p>
-        ) : (
-          <p className="text-xs text-muted-foreground">
-            Selected: {file.name} (used for extract only)
-          </p>
-        )}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -243,13 +279,95 @@ export function TransactionForm({
         </div>
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="ref">Reference / UTR</Label>
-        <Input
-          id="ref"
-          value={reference}
-          onChange={(e) => setReference(e.target.value)}
-        />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-2">
+          <Label htmlFor="from">From</Label>
+          <Input
+            id="from"
+            value={senderName}
+            onChange={(e) => setSenderName(e.target.value)}
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="to">To</Label>
+          <Input
+            id="to"
+            value={receiverName}
+            onChange={(e) => setReceiverName(e.target.value)}
+          />
+        </div>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-2">
+          <Label htmlFor="utr">UTR</Label>
+          <Input id="utr" value={utr} onChange={(e) => setUtr(e.target.value)} />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="ext">Transaction ID</Label>
+          <Input
+            id="ext"
+            value={externalTxnId}
+            onChange={(e) => setExternalTxnId(e.target.value)}
+          />
+        </div>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-2">
+          <Label htmlFor="ref">Reference</Label>
+          <Input
+            id="ref"
+            value={reference}
+            onChange={(e) => setReference(e.target.value)}
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="upi">UPI ID</Label>
+          <Input
+            id="upi"
+            value={upiId}
+            onChange={(e) => setUpiId(e.target.value)}
+          />
+        </div>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-2">
+          <Label htmlFor="bank">Bank</Label>
+          <Input
+            id="bank"
+            value={bankName}
+            onChange={(e) => setBankName(e.target.value)}
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="status">Receipt status</Label>
+          <Input
+            id="status"
+            value={receiptStatus}
+            onChange={(e) => setReceiptStatus(e.target.value)}
+          />
+        </div>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-2">
+          <Label htmlFor="fromAcc">From account (masked)</Label>
+          <Input
+            id="fromAcc"
+            value={senderAccount}
+            onChange={(e) => setSenderAccount(e.target.value)}
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="toAcc">To account (masked)</Label>
+          <Input
+            id="toAcc"
+            value={receiverAccount}
+            onChange={(e) => setReceiverAccount(e.target.value)}
+          />
+        </div>
       </div>
 
       <div className="space-y-2">

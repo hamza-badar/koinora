@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import {
@@ -10,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 
 export function ApprovalActions({ transactionId }: { transactionId: string }) {
+  const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [reason, setReason] = useState("");
   const [showReject, setShowReject] = useState(false);
@@ -26,7 +28,10 @@ export function ApprovalActions({ transactionId }: { transactionId: string }) {
                 idempotency_key: crypto.randomUUID(),
               });
               if (!res.ok) toast.error(res.error);
-              else toast.success("Transaction confirmed");
+              else {
+                toast.success("Transaction confirmed");
+                router.refresh();
+              }
             })
           }
         >
@@ -57,7 +62,10 @@ export function ApprovalActions({ transactionId }: { transactionId: string }) {
                   reason,
                 });
                 if (!res.ok) toast.error(res.error);
-                else toast.message("Transaction rejected");
+                else {
+                  toast.message("Transaction rejected");
+                  router.refresh();
+                }
               })
             }
           >

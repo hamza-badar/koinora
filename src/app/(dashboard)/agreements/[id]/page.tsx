@@ -2,11 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DeleteAgreementButton } from "@/components/agreements/delete-agreement-button";
 import { RepaymentChart } from "@/components/charts/repayment-chart";
-import {
-  AgreementStatusBadge,
-  ApprovalStatusBadge,
-} from "@/components/shared/status-badge";
+import { AgreementStatusBadge } from "@/components/shared/status-badge";
 import { TransactionForm } from "@/components/transactions/transaction-form";
+import { TransactionTimeline } from "@/components/transactions/transaction-timeline";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -18,11 +16,7 @@ import {
   getTransactionsForAgreement,
 } from "@/lib/firebase/queries";
 import { formatMoney, addMoney } from "@/lib/utils/currency";
-import { formatDisplayDate, formatDisplayDateTime } from "@/lib/utils/dates";
-import {
-  paymentMethodLabel,
-  transactionTypeLabel,
-} from "@/lib/utils/labels";
+import { formatDisplayDate } from "@/lib/utils/dates";
 import { cn } from "@/lib/utils/cn";
 
 export const instant = false;
@@ -182,35 +176,8 @@ export default async function AgreementDetailPage({
         <CardHeader>
           <CardTitle>Transaction timeline</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-3">
-          {transactions.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No transactions yet.</p>
-          ) : (
-            [...transactions].reverse().map((tx) => (
-              <div
-                key={tx.id}
-                className="rounded-xl border border-border p-4 md:grid md:grid-cols-[1.2fr_1fr_1fr_1fr] md:items-center md:gap-3"
-              >
-                <div>
-                  <p className="font-medium">
-                    {formatMoney(Number(tx.amount), tx.currency)}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {formatDisplayDateTime(tx.transaction_date)}
-                  </p>
-                </div>
-                <p className="text-sm">
-                  {transactionTypeLabel(tx.transaction_type)}
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  {paymentMethodLabel(tx.payment_method)}
-                </p>
-                <div className="md:text-right">
-                  <ApprovalStatusBadge status={tx.approval_status} />
-                </div>
-              </div>
-            ))
-          )}
+        <CardContent>
+          <TransactionTimeline transactions={transactions} />
         </CardContent>
       </Card>
     </div>

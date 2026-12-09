@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ApprovalStatusBadge } from "@/components/shared/status-badge";
+import { TransactionTimeline } from "@/components/transactions/transaction-timeline";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireProfile } from "@/lib/firebase/auth";
@@ -8,12 +8,6 @@ import {
   getAgreementForParticipant,
   getTransactionsForAgreement,
 } from "@/lib/firebase/queries";
-import { formatMoney } from "@/lib/utils/currency";
-import { formatDisplayDateTime } from "@/lib/utils/dates";
-import {
-  paymentMethodLabel,
-  transactionTypeLabel,
-} from "@/lib/utils/labels";
 
 export const instant = false;
 
@@ -27,7 +21,7 @@ export default async function AgreementTransactionsPage({
   const agreement = await getAgreementForParticipant(id, profile.id);
   if (!agreement) notFound();
 
-  const transactions = [...(await getTransactionsForAgreement(id))].reverse();
+  const transactions = await getTransactionsForAgreement(id);
 
   return (
     <div className="space-y-6">
@@ -47,26 +41,8 @@ export default async function AgreementTransactionsPage({
         <CardHeader>
           <CardTitle>History</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-3">
-          {transactions.map((tx) => (
-            <div key={tx.id} className="rounded-xl border border-border p-4">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <p className="font-semibold">
-                    {formatMoney(Number(tx.amount), tx.currency)}
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    {transactionTypeLabel(tx.transaction_type)} ·{" "}
-                    {paymentMethodLabel(tx.payment_method)}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {formatDisplayDateTime(tx.transaction_date)}
-                  </p>
-                </div>
-                <ApprovalStatusBadge status={tx.approval_status} />
-              </div>
-            </div>
-          ))}
+        <CardContent>
+          <TransactionTimeline transactions={transactions} />
         </CardContent>
       </Card>
     </div>

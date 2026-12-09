@@ -75,6 +75,28 @@ export type AgreementInvitation = {
   created_at: string;
 };
 
+export type TransactionExtractionSnapshot = {
+  transaction_status?: string | null;
+  amount?: number | null;
+  currency?: string | null;
+  transaction_date?: string | null;
+  transaction_time?: string | null;
+  transaction_id?: string | null;
+  utr_number?: string | null;
+  payment_method?: string | null;
+  sender_name?: string | null;
+  receiver_name?: string | null;
+  sender_account_masked?: string | null;
+  receiver_account_masked?: string | null;
+  bank_name?: string | null;
+  upi_id?: string | null;
+  reference_number?: string | null;
+  description?: string | null;
+  confidence_score?: number;
+  missing_fields?: string[];
+  warnings?: string[];
+};
+
 export type Transaction = {
   id: string;
   agreement_id: string;
@@ -88,7 +110,14 @@ export type Transaction = {
   utr_number: string | null;
   sender_name: string | null;
   receiver_name: string | null;
+  sender_account_masked: string | null;
+  receiver_account_masked: string | null;
+  bank_name: string | null;
+  upi_id: string | null;
+  external_transaction_id: string | null;
+  receipt_status: string | null;
   description: string | null;
+  extraction_snapshot: TransactionExtractionSnapshot | null;
   approval_status: ApprovalStatus;
   confirmed_by: string | null;
   confirmed_at: string | null;

@@ -76,7 +76,14 @@ export async function submitTransaction(raw: unknown) {
     utr_number: data.utr_number ?? null,
     sender_name: data.sender_name ?? null,
     receiver_name: data.receiver_name ?? null,
+    sender_account_masked: data.sender_account_masked ?? null,
+    receiver_account_masked: data.receiver_account_masked ?? null,
+    bank_name: data.bank_name ?? null,
+    upi_id: data.upi_id ?? null,
+    external_transaction_id: data.external_transaction_id ?? null,
+    receipt_status: data.receipt_status ?? null,
     description: data.description ?? null,
+    extraction_snapshot: data.extraction_snapshot ?? null,
     approval_status: "PENDING_CONFIRMATION",
     confirmed_by: null,
     confirmed_at: null,
@@ -128,6 +135,7 @@ export async function submitTransaction(raw: unknown) {
   revalidatePath(`/agreements/${data.agreement_id}`);
   revalidatePath("/approvals");
   revalidatePath("/dashboard");
+  revalidatePath("/notifications");
 
   return { ok: true as const, transactionId: txId, deduped: false };
 }
@@ -248,6 +256,7 @@ export async function approveTransaction(raw: unknown) {
     revalidatePath(`/agreements/${agreementId}`);
     revalidatePath("/approvals");
     revalidatePath("/dashboard");
+    revalidatePath("/notifications");
 
     return { ok: true as const, agreementId, actorId: profile.id };
   } catch (error) {
@@ -309,6 +318,7 @@ export async function rejectTransaction(raw: unknown) {
   revalidatePath(`/agreements/${tx.agreement_id}`);
   revalidatePath("/approvals");
   revalidatePath("/dashboard");
+  revalidatePath("/notifications");
 
   return { ok: true as const };
 }

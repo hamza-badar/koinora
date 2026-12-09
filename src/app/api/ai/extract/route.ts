@@ -98,7 +98,7 @@ export async function POST(request: Request) {
     await db.collection("ai_extraction_logs").doc(newId()).set({
       user_id: user.uid,
       transaction_id: null,
-      model: process.env.GEMINI_MODEL || "gemini-3.8-flash",
+      model: process.env.GEMINI_MODEL || "gemini-3.1-flash-lite",
       extraction_status: invalid ? "INVALID_RESPONSE" : "FAILED",
       confidence_score: null,
       processing_duration: null,

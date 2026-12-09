@@ -55,6 +55,15 @@ export async function getTransactionsForAgreement(agreementId: string) {
     .sort((a, b) => a.transaction_date.localeCompare(b.transaction_date));
 }
 
+export async function getTransactionById(transactionId: string) {
+  const snap = await getAdminDb()
+    .collection("transactions")
+    .doc(transactionId)
+    .get();
+  if (!snap.exists) return null;
+  return { id: snap.id, ...(snap.data() as Omit<Transaction, "id">) };
+}
+
 export async function getUnreadNotificationCount(userId: string) {
   const snap = await getAdminDb()
     .collection("notifications")
