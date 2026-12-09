@@ -1,26 +1,210 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:is(.dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Soft sky-tinted surfaces — Hourline-inspired calm */
+  --background: #eaf3fb;
+  --foreground: #0b1220;
+  --card: #ffffff;
+  --card-foreground: #0b1220;
+  --popover: #ffffff;
+  --popover-foreground: #0b1220;
+  --primary: #1f6feb;
+  --primary-foreground: #ffffff;
+  --secondary: #d9e9f8;
+  --secondary-foreground: #16325c;
+  --muted: #dceaf6;
+  --muted-foreground: #5b6b7c;
+  --accent: #d4e7f8;
+  --accent-foreground: #0b1220;
+  --destructive: #e11d48;
+  --destructive-foreground: #fff1f2;
+  --border: #c9dceb;
+  --input: #c9dceb;
+  --ring: #1f6feb;
+  --success: #0f9f6e;
+  --warning: #d97706;
+  --surface: #f7fbff;
+  --elevated: #ffffff;
+  --sidebar: #f7fbff;
+  --sidebar-foreground: #0b1220;
+  --sidebar-accent: #e3eef9;
+  --sidebar-accent-foreground: #0b1220;
+  --sidebar-border: #d3e3f1;
+  --radius: 1.25rem;
+  --shadow-soft: 0 18px 50px -28px rgb(15 40 80 / 0.28);
+}
+
+.dark {
+  --background: #07101c;
+  --foreground: #f4f8fc;
+  --card: #0d1828;
+  --card-foreground: #f4f8fc;
+  --popover: #0d1828;
+  --popover-foreground: #f4f8fc;
+  --primary: #4d8fff;
+  --primary-foreground: #061018;
+  --secondary: #132338;
+  --secondary-foreground: #d7e6f5;
+  --muted: #122033;
+  --muted-foreground: #93a4b8;
+  --accent: #15263c;
+  --accent-foreground: #dbeafe;
+  --destructive: #fb7185;
+  --destructive-foreground: #1c0610;
+  --border: #1e3148;
+  --input: #1e3148;
+  --ring: #4d8fff;
+  --success: #34d399;
+  --warning: #fbbf24;
+  --surface: #0b1624;
+  --elevated: #122338;
+  --sidebar: #091320;
+  --sidebar-foreground: #f4f8fc;
+  --sidebar-accent: #132338;
+  --sidebar-accent-foreground: #f4f8fc;
+  --sidebar-border: #1e3148;
+  --shadow-soft: 0 20px 60px -30px rgb(0 0 0 / 0.65);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-surface: var(--surface);
+  --color-elevated: var(--elevated);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --font-sans: var(--font-sans-family);
+  --font-display: var(--font-display-family);
+  --font-mono: var(--font-mono-family);
+  --radius-sm: 0.75rem;
+  --radius-md: 1rem;
+  --radius-lg: var(--radius);
+  --radius-xl: 1.75rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  border-color: var(--border);
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans-family), ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: "ss01" on, "cv11" on;
+  letter-spacing: -0.011em;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+.text-display {
+  font-family: var(--font-display-family), var(--font-sans-family), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.045em;
+  font-weight: 700;
+}
+
+.text-metric {
+  font-family: var(--font-display-family), var(--font-sans-family), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.06em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.text-label {
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+::selection {
+  background: color-mix(in oklab, var(--primary) 26%, transparent);
+}
+
+.glow-primary {
+  box-shadow:
+    0 10px 30px -12px color-mix(in oklab, var(--primary) 55%, transparent),
+    0 0 0 1px color-mix(in oklab, var(--primary) 18%, transparent);
+}
+
+.glow-ring:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--background),
+    0 0 0 4px color-mix(in oklab, var(--primary) 55%, transparent);
+}
+
+.glow-metric {
+  text-shadow: none;
+}
+
+.glow-nav {
+  box-shadow: none;
+  background: color-mix(in oklab, var(--primary) 10%, transparent);
+}
+
+.glow-card-selected {
+  box-shadow:
+    var(--shadow-soft),
+    0 0 0 1px color-mix(in oklab, var(--primary) 28%, transparent);
+}
+
+.dark .glow-primary {
+  box-shadow:
+    0 12px 36px -10px color-mix(in oklab, var(--primary) 45%, transparent),
+    0 0 0 1px color-mix(in oklab, var(--primary) 30%, transparent);
+}
+
+.surface-panel {
+  background: color-mix(in oklab, var(--card) 88%, transparent);
+  border: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+  box-shadow: var(--shadow-soft);
+  backdrop-filter: blur(18px);
+}
+
+.bg-atmosphere {
+  background:
+    radial-gradient(1200px 500px at 10% -10%, color-mix(in oklab, var(--primary) 18%, transparent), transparent 55%),
+    radial-gradient(900px 420px at 90% 0%, color-mix(in oklab, #7eb2e6 28%, transparent), transparent 50%),
+    var(--background);
+}
+
+.dark .bg-atmosphere {
+  background:
+    radial-gradient(1000px 480px at 15% -20%, color-mix(in oklab, var(--primary) 22%, transparent), transparent 55%),
+    radial-gradient(800px 400px at 90% 0%, color-mix(in oklab, var(--primary) 10%, transparent), transparent 50%),
+    var(--background);
 }
