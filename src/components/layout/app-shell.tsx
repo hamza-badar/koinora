@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { Bell, Menu } from "lucide-react";
 import { Logo } from "@/components/shared/logo";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
@@ -29,12 +31,18 @@ type AppShellProps = {
 };
 
 export function AppShell({ children, profile, unreadCount = 0 }: AppShellProps) {
+  const pathname = usePathname();
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const initials = profile.full_name
     .split(" ")
     .map((p) => p[0])
     .join("")
     .slice(0, 2)
     .toUpperCase();
+
+  useEffect(() => {
+    setMobileNavOpen(false);
+  }, [pathname]);
 
   return (
     <div className="flex min-h-screen bg-atmosphere">
@@ -48,7 +56,7 @@ export function AppShell({ children, profile, unreadCount = 0 }: AppShellProps) 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-[4.25rem] items-center justify-between border-b border-border/40 bg-background/55 px-4 backdrop-blur-xl md:px-8">
           <div className="flex items-center gap-2 md:hidden">
-            <Sheet>
+            <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" aria-label="Open menu">
                   <Menu className="h-5 w-5" />
@@ -56,9 +64,16 @@ export function AppShell({ children, profile, unreadCount = 0 }: AppShellProps) 
               </SheetTrigger>
               <SheetContent side="left" className="border-border/50 bg-sidebar p-0">
                 <div className="flex h-[4.25rem] items-center px-5">
-                  <Logo variant="sidebar" href="/dashboard" />
+                  <Logo
+                    variant="sidebar"
+                    href="/dashboard"
+                    onClick={() => setMobileNavOpen(false)}
+                  />
                 </div>
-                <SidebarNav isAdmin={profile.role === "ADMIN"} />
+                <SidebarNav
+                  isAdmin={profile.role === "ADMIN"}
+                  onNavigate={() => setMobileNavOpen(false)}
+                />
               </SheetContent>
             </Sheet>
             <Logo variant="mark" href="/dashboard" />

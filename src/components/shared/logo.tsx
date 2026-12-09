@@ -29,10 +29,12 @@ export function Logo({
   variant = "full",
   className,
   href = "/",
+  onClick,
 }: {
   variant?: "full" | "mark" | "sidebar";
   className?: string;
   href?: string;
+  onClick?: () => void;
 }) {
   const content = (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
@@ -47,7 +49,7 @@ export function Logo({
 
   if (!href) return content;
   return (
-    <Link href={href} className="inline-flex items-center">
+    <Link href={href} onClick={onClick} className="inline-flex items-center">
       {content}
     </Link>
   );

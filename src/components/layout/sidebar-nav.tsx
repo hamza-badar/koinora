@@ -22,7 +22,13 @@ const links = [
   { href: "/profile", label: "Profile", icon: User },
 ];
 
-export function SidebarNav({ isAdmin = false }: { isAdmin?: boolean }) {
+export function SidebarNav({
+  isAdmin = false,
+  onNavigate,
+}: {
+  isAdmin?: boolean;
+  onNavigate?: () => void;
+}) {
   const pathname = usePathname();
 
   return (
@@ -35,6 +41,7 @@ export function SidebarNav({ isAdmin = false }: { isAdmin?: boolean }) {
           <Link
             key={link.href}
             href={link.href}
+            onClick={onNavigate}
             className={cn(
               "flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-semibold tracking-tight text-muted-foreground transition hover:bg-sidebar-accent hover:text-foreground",
               active && "bg-primary/10 text-primary",
@@ -48,6 +55,7 @@ export function SidebarNav({ isAdmin = false }: { isAdmin?: boolean }) {
       {isAdmin ? (
         <Link
           href="/admin"
+          onClick={onNavigate}
           className={cn(
             "mt-3 flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-semibold tracking-tight text-muted-foreground transition hover:bg-sidebar-accent hover:text-foreground",
             pathname.startsWith("/admin") && "bg-primary/10 text-primary",
