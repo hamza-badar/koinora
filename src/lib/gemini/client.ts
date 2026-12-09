@@ -2,6 +2,8 @@ import "server-only";
 
 import { GoogleGenAI } from "@google/genai";
 
+export const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
+
 export function getGeminiClient() {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
@@ -11,5 +13,5 @@ export function getGeminiClient() {
 }
 
 export function getGeminiModel() {
-  return process.env.GEMINI_MODEL?.trim() || "gemini-2.0-flash";
+  return process.env.GEMINI_MODEL?.trim() || DEFAULT_GEMINI_MODEL;
 }

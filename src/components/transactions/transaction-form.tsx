@@ -51,17 +51,52 @@ export function TransactionForm({
       const extraction = json.extraction;
       if (extraction.amount != null) setAmount(String(extraction.amount));
       if (extraction.transaction_date) {
-        const time = extraction.transaction_time ?? "12:00";
-        setTransactionDate(`${extraction.transaction_date}T${time.slice(0, 5)}`);
+        const rawTime = extraction.transaction_time ?? "12:00";
+        const time = rawTime.slice(0, 5);
+        setTransactionDate(`${extraction.transaction_date}T${time}`);
       }
-      if (extraction.utr_number || extraction.transaction_id || extraction.reference_number) {
-        setReference(
-          extraction.utr_number ||
-            extraction.transaction_id ||
-            extraction.reference_number,
-        );
+      // Prefer UTR (settlement id), then UPI/app transaction id
+      const reference =
+        extraction.utr_number ||
+        extraction.transaction_id ||
+        extraction.reference_number;
+      if (reference) setReference(String(reference));
+
+      if (extraction.payment_method) {
+        const method = String(extraction.payment_method)
+          .toUpperCase()
+          .replace(/\s+/g, "_");
+        if (
+          [
+            "UPI",
+            "BANK_TRANSFER",
+            "IMPS",
+            "NEFT",
+            "RTGS",
+            "CASH",
+            "OTHER",
+          ].includes(method)
+        ) {
+          setPaymentMethod(method as PaymentMethod);
+        } else if (/UPI|GPAY|PHONEPE|PAYTM|BHIM/i.test(extraction.payment_method)) {
+          setPaymentMethod("UPI");
+        }
       }
-      if (extraction.description) setNotes(extraction.description);
+
+      const noteParts = [
+        extraction.description,
+        extraction.receiver_name
+          ? `To: ${extraction.receiver_name}`
+          : null,
+        extraction.sender_name ? `From: ${extraction.sender_name}` : null,
+        extraction.upi_id ? `UPI: ${extraction.upi_id}` : null,
+        extraction.bank_name ? `Bank: ${extraction.bank_name}` : null,
+        extraction.transaction_status
+          ? `Status: ${extraction.transaction_status}`
+          : null,
+      ].filter(Boolean);
+      if (noteParts.length) setNotes(noteParts.join(" · "));
+
       toast.success("Review the extracted fields before submitting");
       if (json.privacy_notice) toast.message(json.privacy_notice);
     } catch {
@@ -137,7 +172,6 @@ export function TransactionForm({
         {file ? (
           <Button
             type="button"
-            variant="secondary"
             onClick={extractFromScreenshot}
             disabled={extracting}
           >

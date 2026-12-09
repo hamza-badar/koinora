@@ -92,18 +92,27 @@ export async function POST(request: Request) {
     const invalid =
       message.toLowerCase().includes("json") ||
       message.toLowerCase().includes("zod");
+    const overloaded =
+      /overloaded|high demand|try again later|unavailable|503/i.test(message);
 
     await db.collection("ai_extraction_logs").doc(newId()).set({
       user_id: user.uid,
       transaction_id: null,
-      model: process.env.GEMINI_MODEL || "gemini-2.0-flash",
+      model: process.env.GEMINI_MODEL || "gemini-3.8-flash",
       extraction_status: invalid ? "INVALID_RESPONSE" : "FAILED",
       confidence_score: null,
       processing_duration: null,
-      error_category: invalid ? "INVALID_JSON" : "PROVIDER_ERROR",
+      error_category: invalid
+        ? "INVALID_JSON"
+        : overloaded
+          ? "PROVIDER_OVERLOAD"
+          : "PROVIDER_ERROR",
       created_at: new Date().toISOString(),
     });
 
-    return NextResponse.json({ error: message }, { status: 502 });
+    return NextResponse.json(
+      { error: message },
+      { status: overloaded ? 503 : 502 },
+    );
   }
 }
