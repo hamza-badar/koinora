@@ -38,7 +38,7 @@ export function OnboardingCards() {
         <Link href="/agreements/join" className="group">
           <Card className="h-full border-dashed transition group-hover:border-primary/40 dark:bg-elevated/40 dark:group-hover:glow-card-selected">
             <CardHeader>
-              <div className="mb-2 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-300">
+              <div className="mb-2 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
                 <ArrowUpRight className="h-5 w-5" />
               </div>
               <CardTitle>I am going to send</CardTitle>

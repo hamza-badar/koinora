@@ -3,69 +3,69 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* Soft sky-tinted surfaces — Hourline-inspired calm */
-  --background: #eaf3fb;
-  --foreground: #0b1220;
-  --card: #ffffff;
-  --card-foreground: #0b1220;
-  --popover: #ffffff;
-  --popover-foreground: #0b1220;
-  --primary: #1f6feb;
-  --primary-foreground: #ffffff;
-  --secondary: #d9e9f8;
-  --secondary-foreground: #16325c;
-  --muted: #dceaf6;
-  --muted-foreground: #5b6b7c;
-  --accent: #d4e7f8;
-  --accent-foreground: #0b1220;
+  /* Cream light surfaces + pastel green accent */
+  --background: #f7f3eb;
+  --foreground: #1a211c;
+  --card: #fffcf7;
+  --card-foreground: #1a211c;
+  --popover: #fffcf7;
+  --popover-foreground: #1a211c;
+  --primary: #8fcb9b;
+  --primary-foreground: #14301c;
+  --secondary: #e8f0e4;
+  --secondary-foreground: #2a3d30;
+  --muted: #efe9df;
+  --muted-foreground: #657068;
+  --accent: #d9ecd9;
+  --accent-foreground: #1a211c;
   --destructive: #e11d48;
   --destructive-foreground: #fff1f2;
-  --border: #c9dceb;
-  --input: #c9dceb;
-  --ring: #1f6feb;
-  --success: #0f9f6e;
+  --border: #e2d9cb;
+  --input: #e2d9cb;
+  --ring: #8fcb9b;
+  --success: #5fa873;
   --warning: #d97706;
-  --surface: #f7fbff;
-  --elevated: #ffffff;
-  --sidebar: #f7fbff;
-  --sidebar-foreground: #0b1220;
-  --sidebar-accent: #e3eef9;
-  --sidebar-accent-foreground: #0b1220;
-  --sidebar-border: #d3e3f1;
+  --surface: #faf6ef;
+  --elevated: #fffcf7;
+  --sidebar: #faf6ef;
+  --sidebar-foreground: #1a211c;
+  --sidebar-accent: #e8f0e4;
+  --sidebar-accent-foreground: #1a211c;
+  --sidebar-border: #e2d9cb;
   --radius: 1.25rem;
-  --shadow-soft: 0 18px 50px -28px rgb(15 40 80 / 0.28);
+  --shadow-soft: 0 18px 50px -28px rgb(40 55 40 / 0.18);
 }
 
 .dark {
-  --background: #07101c;
-  --foreground: #f4f8fc;
-  --card: #0d1828;
-  --card-foreground: #f4f8fc;
-  --popover: #0d1828;
-  --popover-foreground: #f4f8fc;
-  --primary: #4d8fff;
-  --primary-foreground: #061018;
-  --secondary: #132338;
-  --secondary-foreground: #d7e6f5;
-  --muted: #122033;
-  --muted-foreground: #93a4b8;
-  --accent: #15263c;
-  --accent-foreground: #dbeafe;
+  --background: #000000;
+  --foreground: #f2f7f3;
+  --card: #0d0f0d;
+  --card-foreground: #f2f7f3;
+  --popover: #0d0f0d;
+  --popover-foreground: #f2f7f3;
+  --primary: #8fcb9b;
+  --primary-foreground: #0a160e;
+  --secondary: #151a16;
+  --secondary-foreground: #d7e6db;
+  --muted: #121612;
+  --muted-foreground: #93a498;
+  --accent: #1a241c;
+  --accent-foreground: #dbeadf;
   --destructive: #fb7185;
   --destructive-foreground: #1c0610;
-  --border: #1e3148;
-  --input: #1e3148;
-  --ring: #4d8fff;
-  --success: #34d399;
+  --border: #1c221e;
+  --input: #1c221e;
+  --ring: #8fcb9b;
+  --success: #8fcb9b;
   --warning: #fbbf24;
-  --surface: #0b1624;
-  --elevated: #122338;
-  --sidebar: #091320;
-  --sidebar-foreground: #f4f8fc;
-  --sidebar-accent: #132338;
-  --sidebar-accent-foreground: #f4f8fc;
-  --sidebar-border: #1e3148;
-  --shadow-soft: 0 20px 60px -30px rgb(0 0 0 / 0.65);
+  --surface: #050605;
+  --elevated: #121612;
+  --sidebar: #050605;
+  --sidebar-foreground: #f2f7f3;
+  --sidebar-accent: #151a16;
+  --sidebar-accent-foreground: #f2f7f3;
+  --sidebar-border: #1c221e;
+  --shadow-soft: 0 20px 60px -30px rgb(0 0 0 / 0.8);
 }
 
 @theme inline {
@@ -151,7 +151,7 @@ h4,
 }
 
 ::selection {
-  background: color-mix(in oklab, var(--primary) 26%, transparent);
+  background: color-mix(in oklab, var(--primary) 32%, transparent);
 }
 
 .glow-primary {
@@ -173,19 +173,19 @@ h4,
 
 .glow-nav {
   box-shadow: none;
-  background: color-mix(in oklab, var(--primary) 10%, transparent);
+  background: color-mix(in oklab, var(--primary) 14%, transparent);
 }
 
 .glow-card-selected {
   box-shadow:
     var(--shadow-soft),
-    0 0 0 1px color-mix(in oklab, var(--primary) 28%, transparent);
+    0 0 0 1px color-mix(in oklab, var(--primary) 32%, transparent);
 }
 
 .dark .glow-primary {
   box-shadow:
-    0 12px 36px -10px color-mix(in oklab, var(--primary) 45%, transparent),
-    0 0 0 1px color-mix(in oklab, var(--primary) 30%, transparent);
+    0 12px 36px -10px color-mix(in oklab, var(--primary) 40%, transparent),
+    0 0 0 1px color-mix(in oklab, var(--primary) 28%, transparent);
 }
 
 .surface-panel {
@@ -197,14 +197,14 @@ h4,
 
 .bg-atmosphere {
   background:
-    radial-gradient(1200px 500px at 10% -10%, color-mix(in oklab, var(--primary) 18%, transparent), transparent 55%),
-    radial-gradient(900px 420px at 90% 0%, color-mix(in oklab, #7eb2e6 28%, transparent), transparent 50%),
+    radial-gradient(1200px 500px at 10% -10%, color-mix(in oklab, var(--primary) 22%, transparent), transparent 55%),
+    radial-gradient(900px 420px at 90% 0%, color-mix(in oklab, #cfe8d4 35%, transparent), transparent 50%),
     var(--background);
 }
 
 .dark .bg-atmosphere {
   background:
-    radial-gradient(1000px 480px at 15% -20%, color-mix(in oklab, var(--primary) 22%, transparent), transparent 55%),
-    radial-gradient(800px 400px at 90% 0%, color-mix(in oklab, var(--primary) 10%, transparent), transparent 50%),
+    radial-gradient(1000px 480px at 15% -20%, color-mix(in oklab, var(--primary) 16%, transparent), transparent 55%),
+    radial-gradient(800px 400px at 90% 0%, color-mix(in oklab, var(--primary) 8%, transparent), transparent 50%),
     var(--background);
 }

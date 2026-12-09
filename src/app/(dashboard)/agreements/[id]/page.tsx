@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { DeleteAgreementButton } from "@/components/agreements/delete-agreement-button";
 import { RepaymentChart } from "@/components/charts/repayment-chart";
 import { TransactionForm } from "@/components/transactions/transaction-form";
 import { Badge } from "@/components/ui/badge";
@@ -39,6 +40,11 @@ export default async function AgreementDetailPage({
   ]);
 
   const role = agreement.lender_id === profile.id ? "LENDER" : "BORROWER";
+  const canDelete =
+    role === "LENDER" &&
+    agreement.status === "AWAITING_ACCEPTANCE" &&
+    !agreement.borrower_id &&
+    !agreement.accepted_at;
   const progress = computeProgressPercent(
     Number(agreement.confirmed_paid),
     Number(agreement.total_payable),
@@ -87,6 +93,7 @@ export default async function AgreementDetailPage({
           <Button asChild variant="outline">
             <Link href={`/agreements/${id}/forecast`}>Forecast</Link>
           </Button>
+          {canDelete ? <DeleteAgreementButton agreementId={agreement.id} /> : null}
         </div>
       </div>
 

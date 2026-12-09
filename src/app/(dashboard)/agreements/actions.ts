@@ -383,3 +383,70 @@ export async function acceptInvitationByToken(rawToken: string) {
   if (!res.ok) return res;
   redirect(`/agreements/${res.agreementId}`);
 }
+
+/** Sender (lender) may delete only while the borrower has not accepted. */
+export async function deletePendingAgreement(agreementId: string) {
+  const profile = await requireProfile();
+  const db = getAdminDb();
+  const agreementRef = db.collection("agreements").doc(agreementId);
+  const agreementSnap = await agreementRef.get();
+
+  if (!agreementSnap.exists) {
+    return { ok: false as const, error: "Agreement not found" };
+  }
+
+  const agreement = agreementSnap.data()!;
+
+  if (agreement.lender_id !== profile.id) {
+    return { ok: false as const, error: "Only the sender can delete this agreement" };
+  }
+  if (agreement.status !== "AWAITING_ACCEPTANCE") {
+    return {
+      ok: false as const,
+      error: "Agreements can only be deleted before the other party accepts",
+    };
+  }
+  if (agreement.borrower_id || agreement.accepted_at) {
+    return {
+      ok: false as const,
+      error: "Agreements can only be deleted before the other party accepts",
+    };
+  }
+
+  const now = new Date().toISOString();
+  const invites = await db
+    .collection("invitations")
+    .where("agreement_id", "==", agreementId)
+    .get();
+
+  const batch = db.batch();
+  batch.update(agreementRef, {
+    status: "CANCELLED",
+    updated_at: now,
+  });
+
+  for (const inviteDoc of invites.docs) {
+    const invite = inviteDoc.data();
+    if (!invite.accepted_at && !invite.revoked_at) {
+      batch.update(inviteDoc.ref, { revoked_at: now });
+    }
+  }
+
+  batch.set(db.collection("audit_logs").doc(newId()), {
+    actor_id: profile.id,
+    action: "AGREEMENT_CANCELLED",
+    entity_type: "lending_agreement",
+    entity_id: agreementId,
+    previous_values: { status: "AWAITING_ACCEPTANCE" },
+    new_values: { status: "CANCELLED" },
+    reason: "Deleted by sender before acceptance",
+    created_at: now,
+  });
+
+  await batch.commit();
+
+  revalidatePath("/dashboard");
+  revalidatePath("/agreements");
+  revalidatePath(`/agreements/${agreementId}`);
+  return { ok: true as const };
+}
