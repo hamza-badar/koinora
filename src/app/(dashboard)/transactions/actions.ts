@@ -304,11 +304,12 @@ export async function rejectTransaction(raw: unknown) {
     confirmed_at: now,
   });
 
+  const rejectionReason = parsed.data.reason.trim();
   await db.collection("notifications").doc(newId()).set({
     user_id: tx.created_by,
     type: "TRANSACTION_REJECTED",
     title: "Transaction rejected",
-    message: "Your transaction was rejected by the other party.",
+    message: `Your transaction was rejected. Reason: ${rejectionReason}`,
     related_agreement_id: tx.agreement_id,
     related_transaction_id: parsed.data.transaction_id,
     read_at: null,

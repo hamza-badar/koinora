@@ -1,9 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import {
-  ApprovalStatusBadge,
-} from "@/components/shared/status-badge";
+import { ApprovalStatusBadge } from "@/components/shared/status-badge";
 import { ApprovalActions } from "@/components/transactions/approval-actions";
 import {
   Dialog,
@@ -27,7 +25,7 @@ function Row({ label, value }: { label: string; value?: ReactNode }) {
       <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
         {label}
       </span>
-      <span className="max-w-[60%] text-right text-sm font-medium text-foreground">
+      <span className="max-w-[60%] break-words text-right text-sm font-medium text-foreground">
         {value}
       </span>
     </div>
@@ -44,8 +42,8 @@ export function TransactionTicketBody({
   const snap = transaction.extraction_snapshot;
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-[var(--shadow-soft)]">
-      <div className="bg-primary/15 px-5 py-4">
+    <div className="flex max-h-[min(88vh,42rem)] flex-col overflow-hidden rounded-3xl border border-border/70 bg-card shadow-[var(--shadow-soft)]">
+      <div className="shrink-0 bg-primary/15 px-5 py-4">
         <p className="text-label text-primary">Payment ticket</p>
         <p className="text-metric mt-1 text-3xl text-foreground">
           {formatMoney(Number(transaction.amount), transaction.currency)}
@@ -59,7 +57,7 @@ export function TransactionTicketBody({
         </div>
       </div>
 
-      <div className="relative px-5 py-4">
+      <div className="relative min-h-0 flex-1 overflow-y-auto px-5 py-4">
         <div className="pointer-events-none absolute -left-2 top-0 size-4 -translate-y-1/2 rounded-full bg-background" />
         <div className="pointer-events-none absolute -right-2 top-0 size-4 -translate-y-1/2 rounded-full bg-background" />
 
@@ -90,7 +88,7 @@ export function TransactionTicketBody({
       </div>
 
       {showActions && transaction.approval_status === "PENDING_CONFIRMATION" ? (
-        <div className="border-t border-border/70 bg-muted/30 px-5 py-4">
+        <div className="shrink-0 border-t border-border/70 bg-muted/30 px-5 py-4">
           <ApprovalActions transactionId={transaction.id} />
         </div>
       ) : null}
@@ -111,7 +109,7 @@ export function TransactionTicketDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md border-0 bg-transparent p-0 shadow-none sm:rounded-3xl">
+      <DialogContent className="top-[4vh] flex max-h-[92vh] w-[calc(100%-1.5rem)] max-w-md translate-y-0 flex-col gap-0 overflow-hidden border-0 bg-transparent p-0 shadow-none data-[state=open]:slide-in-from-top-2 sm:top-[50%] sm:translate-y-[-50%] sm:rounded-3xl">
         <DialogHeader className="sr-only">
           <DialogTitle>Transaction details</DialogTitle>
           <DialogDescription>
