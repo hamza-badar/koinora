@@ -112,6 +112,15 @@
 
 html {
   scroll-behavior: smooth;
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+input[type="time"] {
+  color-scheme: inherit;
 }
 
 body {

@@ -2,6 +2,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireProfile } from "@/lib/firebase/auth";
 import { formatDisplayDateTime } from "@/lib/utils/dates";
+import { humanizeEnum } from "@/lib/utils/labels";
 
 export const instant = false;
 
@@ -29,7 +30,7 @@ export default async function ProfilePage() {
           </div>
         </CardHeader>
         <CardContent className="space-y-2 text-sm">
-          <p>Status: {profile.account_status}</p>
+          <p>Status: {humanizeEnum(profile.account_status)}</p>
           <p>Preferred currency: {profile.preferred_currency}</p>
           <p>
             Last login:{" "}

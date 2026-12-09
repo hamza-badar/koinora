@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { OnboardingCards } from "@/components/dashboard/onboarding-cards";
-import { Badge } from "@/components/ui/badge";
+import {
+  AgreementStatusBadge,
+  ApprovalStatusBadge,
+} from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -9,6 +12,7 @@ import { requireProfile } from "@/lib/firebase/auth";
 import { formatMoney } from "@/lib/utils/currency";
 import { computeProgressPercent } from "@/lib/calculations/balance";
 import { formatDisplayDate, formatRelative } from "@/lib/utils/dates";
+import { transactionTypeLabel } from "@/lib/utils/labels";
 
 export const instant = false;
 
@@ -113,7 +117,7 @@ export default async function DashboardPage() {
                           {role} · {formatDisplayDate(agreement.start_date)}
                         </p>
                       </div>
-                      <Badge variant="secondary">{agreement.status}</Badge>
+                      <AgreementStatusBadge status={agreement.status} />
                     </div>
                     <div className="mt-3 flex items-center justify-between text-sm">
                       <span>
@@ -163,10 +167,10 @@ export default async function DashboardPage() {
                       <span className="font-medium">
                         {formatMoney(Number(tx.amount), tx.currency)}
                       </span>
-                      <Badge>Pending</Badge>
+                      <ApprovalStatusBadge status={tx.approval_status} />
                     </div>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      {tx.transaction_type.replaceAll("_", " ")} ·{" "}
+                      {transactionTypeLabel(tx.transaction_type)} ·{" "}
                       {formatRelative(tx.created_at)}
                     </p>
                   </Link>
@@ -180,29 +184,41 @@ export default async function DashboardPage() {
               <CardTitle>Recent activity</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              {data.recentActivity.length === 0 ? (
+              {data.recentAgreements.length === 0 ? (
                 <p className="text-sm text-muted-foreground">No activity yet.</p>
               ) : (
-                data.recentActivity.map((tx) => (
-                  <div
-                    key={tx.id}
-                    className="flex items-center justify-between rounded-lg border border-border px-3 py-2 text-sm"
+                data.recentAgreements.map((agreement) => (
+                  <Link
+                    key={agreement.id}
+                    href={`/agreements/${agreement.id}`}
+                    className="flex items-center justify-between rounded-lg border border-border px-3 py-2 text-sm hover:border-primary/40"
                   >
-                    <div>
-                      <p className="font-medium">
-                        {tx.transaction_type.replaceAll("_", " ")}
+                    <div className="min-w-0">
+                      <p
+                        className={`truncate font-medium ${
+                          agreement.status === "CANCELLED"
+                            ? "text-muted-foreground line-through"
+                            : ""
+                        }`}
+                      >
+                        {agreement.description}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        {formatRelative(tx.created_at)}
+                        {formatRelative(agreement.updated_at)}
                       </p>
                     </div>
-                    <div className="text-right">
-                      <p>{formatMoney(Number(tx.amount), tx.currency)}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {tx.approval_status}
+                    <div className="shrink-0 text-right">
+                      <p>
+                        {formatMoney(
+                          Number(agreement.principal_amount),
+                          agreement.currency,
+                        )}
                       </p>
+                      <div className="mt-1 flex justify-end">
+                        <AgreementStatusBadge status={agreement.status} />
+                      </div>
                     </div>
-                  </div>
+                  </Link>
                 ))
               )}
             </CardContent>

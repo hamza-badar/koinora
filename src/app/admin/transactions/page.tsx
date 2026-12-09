@@ -1,9 +1,13 @@
-import { Badge } from "@/components/ui/badge";
+import { ApprovalStatusBadge } from "@/components/shared/status-badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireAdmin } from "@/lib/firebase/auth";
 import { adminListTransactions } from "@/lib/firebase/queries";
 import { formatMoney } from "@/lib/utils/currency";
 import { formatDisplayDateTime } from "@/lib/utils/dates";
+import {
+  paymentMethodLabel,
+  transactionTypeLabel,
+} from "@/lib/utils/labels";
 
 export const instant = false;
 
@@ -21,10 +25,11 @@ export default async function AdminTransactionsPage() {
               <CardTitle className="text-base">
                 {formatMoney(Number(tx.amount), tx.currency)}
               </CardTitle>
-              <Badge variant="secondary">{tx.approval_status}</Badge>
+              <ApprovalStatusBadge status={tx.approval_status} />
             </CardHeader>
             <CardContent className="text-sm text-muted-foreground">
-              {tx.transaction_type} · {tx.payment_method} ·{" "}
+              {transactionTypeLabel(tx.transaction_type)} ·{" "}
+              {paymentMethodLabel(tx.payment_method)} ·{" "}
               {formatDisplayDateTime(tx.transaction_date)}
             </CardContent>
           </Card>

@@ -60,8 +60,9 @@ export async function getUnreadNotificationCount(userId: string) {
     .collection("notifications")
     .where("user_id", "==", userId)
     .where("read_at", "==", null)
+    .count()
     .get();
-  return snap.size;
+  return snap.data().count;
 }
 
 export async function getNotificationsForUser(userId: string, limit = 50) {
@@ -77,7 +78,9 @@ export async function getNotificationsForUser(userId: string, limit = 50) {
 
 export async function getPendingApprovalsForUser(userId: string) {
   const agreements = await getAgreementsForUser(userId);
-  const ids = agreements.map((a) => a.id);
+  const ids = agreements
+    .filter((a) => a.status !== "CANCELLED" && a.status !== "DECLINED")
+    .map((a) => a.id);
   if (!ids.length) return [] as Transaction[];
 
   const db = getAdminDb();

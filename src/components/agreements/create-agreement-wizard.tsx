@@ -8,10 +8,12 @@ import { computeTotalPayable } from "@/lib/calculations/interest";
 import { formatMoney } from "@/lib/utils/currency";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { InterestType, RepaymentFrequency, CurrencyCode } from "@/types/enums";
+import { humanizeEnum } from "@/lib/utils/labels";
 
 type FormState = {
   principal_amount: string;
@@ -177,22 +179,21 @@ export function CreateAgreementWizard() {
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="start">Lending date</Label>
-                <Input
+                <DatePicker
                   id="start"
-                  type="date"
                   value={form.start_date}
-                  onChange={(e) => update("start_date", e.target.value)}
+                  onChange={(value) => update("start_date", value)}
                 />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="expected">Expected repayment date</Label>
-                <Input
+                <DatePicker
                   id="expected"
-                  type="date"
                   value={form.expected_repayment_date}
-                  onChange={(e) =>
-                    update("expected_repayment_date", e.target.value)
+                  onChange={(value) =>
+                    update("expected_repayment_date", value)
                   }
+                  placeholder="Optional"
                 />
               </div>
             </div>
@@ -229,7 +230,7 @@ export function CreateAgreementWizard() {
                     "FLEXIBLE",
                   ].map((f) => (
                     <option key={f} value={f}>
-                      {f}
+                      {humanizeEnum(f)}
                     </option>
                   ))}
                 </select>
@@ -245,7 +246,7 @@ export function CreateAgreementWizard() {
                 >
                   {["NONE", "FIXED_AMOUNT", "PERCENTAGE"].map((t) => (
                     <option key={t} value={t}>
-                      {t}
+                      {humanizeEnum(t)}
                     </option>
                   ))}
                 </select>
@@ -305,8 +306,13 @@ export function CreateAgreementWizard() {
               ["Amount", formatMoney(principal, form.currency)],
               ["Currency", form.currency],
               ["Lending date", form.start_date],
-              ["Repayment frequency", form.repayment_frequency],
-              ["Interest", `${form.interest_type}${interestValue != null ? ` · ${interestValue}` : ""}`],
+              ["Repayment frequency", humanizeEnum(form.repayment_frequency)],
+              [
+                "Interest",
+                `${humanizeEnum(form.interest_type)}${
+                  interestValue != null ? ` · ${interestValue}` : ""
+                }`,
+              ],
               ["Total payable", formatMoney(totalPayable, form.currency)],
               ["Expected repayment", form.expected_repayment_date || "—"],
               ["Purpose", form.description],

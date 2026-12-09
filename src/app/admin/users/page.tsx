@@ -2,6 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireAdmin } from "@/lib/firebase/auth";
 import { adminListProfiles } from "@/lib/firebase/queries";
 import { formatDisplayDate } from "@/lib/utils/dates";
+import { humanizeEnum } from "@/lib/utils/labels";
 
 export const instant = false;
 
@@ -20,8 +21,8 @@ export default async function AdminUsersPage() {
               <p className="text-sm text-muted-foreground">{user.email}</p>
             </CardHeader>
             <CardContent className="text-sm text-muted-foreground">
-              {user.role} · {user.account_status} · joined{" "}
-              {formatDisplayDate(user.created_at)}
+              {humanizeEnum(user.role)} · {humanizeEnum(user.account_status)} ·
+              joined {formatDisplayDate(user.created_at)}
             </CardContent>
           </Card>
         ))}

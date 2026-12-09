@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Badge } from "@/components/ui/badge";
+import { ApprovalStatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireProfile } from "@/lib/firebase/auth";
@@ -10,6 +10,10 @@ import {
 } from "@/lib/firebase/queries";
 import { formatMoney } from "@/lib/utils/currency";
 import { formatDisplayDateTime } from "@/lib/utils/dates";
+import {
+  paymentMethodLabel,
+  transactionTypeLabel,
+} from "@/lib/utils/labels";
 
 export const instant = false;
 
@@ -52,13 +56,14 @@ export default async function AgreementTransactionsPage({
                     {formatMoney(Number(tx.amount), tx.currency)}
                   </p>
                   <p className="text-sm text-muted-foreground">
-                    {tx.transaction_type.replaceAll("_", " ")} · {tx.payment_method}
+                    {transactionTypeLabel(tx.transaction_type)} ·{" "}
+                    {paymentMethodLabel(tx.payment_method)}
                   </p>
                   <p className="text-xs text-muted-foreground">
                     {formatDisplayDateTime(tx.transaction_date)}
                   </p>
                 </div>
-                <Badge variant="secondary">{tx.approval_status}</Badge>
+                <ApprovalStatusBadge status={tx.approval_status} />
               </div>
             </div>
           ))}

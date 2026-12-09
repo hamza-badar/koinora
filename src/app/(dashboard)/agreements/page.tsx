@@ -3,10 +3,11 @@ import { requireProfile } from "@/lib/firebase/auth";
 import { getAgreementsForUser } from "@/lib/firebase/queries";
 import { formatMoney } from "@/lib/utils/currency";
 import { computeProgressPercent } from "@/lib/calculations/balance";
-import { Badge } from "@/components/ui/badge";
+import { AgreementStatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { cn } from "@/lib/utils/cn";
 
 export const instant = false;
 
@@ -49,22 +50,43 @@ export default async function AgreementsPage() {
             );
             const role =
               agreement.lender_id === profile.id ? "Lender" : "Borrower";
+            const cancelled = agreement.status === "CANCELLED";
             return (
               <Link key={agreement.id} href={`/agreements/${agreement.id}`}>
-                <Card className="transition hover:border-primary/40">
+                <Card
+                  className={cn(
+                    "transition hover:border-primary/40",
+                    cancelled && "opacity-75",
+                  )}
+                >
                   <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0">
                     <div>
-                      <CardTitle className="text-lg">
+                      <CardTitle
+                        className={cn(
+                          "text-lg",
+                          cancelled && "text-muted-foreground line-through",
+                        )}
+                      >
                         {agreement.description}
                       </CardTitle>
-                      <p className="mt-1 text-sm text-muted-foreground">
+                      <p
+                        className={cn(
+                          "mt-1 text-sm text-muted-foreground",
+                          cancelled && "line-through",
+                        )}
+                      >
                         {role} · {agreement.currency}
                       </p>
                     </div>
-                    <Badge variant="secondary">{agreement.status}</Badge>
+                    <AgreementStatusBadge status={agreement.status} />
                   </CardHeader>
                   <CardContent>
-                    <div className="mb-2 flex justify-between text-sm">
+                    <div
+                      className={cn(
+                        "mb-2 flex justify-between text-sm",
+                        cancelled && "text-muted-foreground line-through",
+                      )}
+                    >
                       <span>
                         Paid{" "}
                         {formatMoney(
@@ -80,7 +102,7 @@ export default async function AgreementsPage() {
                         )}
                       </span>
                     </div>
-                    <Progress value={progress} />
+                    <Progress value={cancelled ? 0 : progress} />
                   </CardContent>
                 </Card>
               </Link>

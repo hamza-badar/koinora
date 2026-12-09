@@ -9,7 +9,10 @@ const badgeVariants = cva(
         default: "border-transparent bg-primary/10 text-primary",
         secondary: "border-transparent bg-muted text-muted-foreground",
         success: "border-transparent bg-success/15 text-success",
-        warning: "border-transparent bg-warning/15 text-warning",
+        warning:
+          "border-transparent bg-amber-500/15 text-amber-700 dark:text-amber-300",
+        destructive:
+          "border-transparent bg-destructive/15 text-destructive",
         outline: "border-border/80 text-foreground",
       },
     },
@@ -22,5 +25,7 @@ export function Badge({
   variant,
   ...props
 }: React.HTMLAttributes<HTMLDivElement> & VariantProps<typeof badgeVariants>) {
-  return <div className={cn(badgeVariants({ variant }), className)} {...props} />;
+  return (
+    <div className={cn(badgeVariants({ variant }), className)} {...props} />
+  );
 }

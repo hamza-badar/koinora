@@ -1,10 +1,14 @@
 import { ApprovalActions } from "@/components/transactions/approval-actions";
-import { Badge } from "@/components/ui/badge";
+import { ApprovalStatusBadge } from "@/components/shared/status-badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireProfile } from "@/lib/firebase/auth";
 import { getPendingApprovalsForUser } from "@/lib/firebase/queries";
 import { formatMoney } from "@/lib/utils/currency";
 import { formatDisplayDateTime } from "@/lib/utils/dates";
+import {
+  paymentMethodLabel,
+  transactionTypeLabel,
+} from "@/lib/utils/labels";
 
 export const instant = false;
 
@@ -37,12 +41,12 @@ export default async function ApprovalsPage() {
                     {formatMoney(Number(tx.amount), tx.currency)}
                   </CardTitle>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    {tx.transaction_type.replaceAll("_", " ")} ·{" "}
-                    {tx.payment_method} ·{" "}
+                    {transactionTypeLabel(tx.transaction_type)} ·{" "}
+                    {paymentMethodLabel(tx.payment_method)} ·{" "}
                     {formatDisplayDateTime(tx.transaction_date)}
                   </p>
                 </div>
-                <Badge>Pending</Badge>
+                <ApprovalStatusBadge status={tx.approval_status} />
               </CardHeader>
               <CardContent className="space-y-3">
                 {tx.transaction_reference ? (

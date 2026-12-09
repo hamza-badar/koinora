@@ -2,6 +2,7 @@ import "server-only";
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import {
   getAdminAuth,
   getAdminDb,
@@ -10,18 +11,20 @@ import {
 import { isAdminEmail } from "@/lib/security/admin";
 import type { Profile, UserRole } from "@/types/database";
 
-export async function getSessionUser() {
+/** Deduped per request — layout + page share one verify + profile fetch. */
+export const getSessionUser = cache(async () => {
   const cookieStore = await cookies();
   const session = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   if (!session) return null;
 
   try {
-    const decoded = await getAdminAuth().verifySessionCookie(session, true);
+    // checkRevoked=false avoids an extra Auth round-trip on every page load
+    const decoded = await getAdminAuth().verifySessionCookie(session, false);
     return decoded;
   } catch {
     return null;
   }
-}
+});
 
 export async function requireUser() {
   const user = await getSessionUser();
@@ -29,14 +32,14 @@ export async function requireUser() {
   return user;
 }
 
-export async function getCurrentProfile(): Promise<Profile | null> {
+export const getCurrentProfile = cache(async (): Promise<Profile | null> => {
   const user = await getSessionUser();
   if (!user) return null;
 
   const snap = await getAdminDb().collection("profiles").doc(user.uid).get();
   if (!snap.exists) return null;
   return { id: snap.id, ...(snap.data() as Omit<Profile, "id">) };
-}
+});
 
 export async function requireProfile(): Promise<Profile> {
   const profile = await getCurrentProfile();

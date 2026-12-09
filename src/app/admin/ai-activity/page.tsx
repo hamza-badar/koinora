@@ -2,6 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireAdmin } from "@/lib/firebase/auth";
 import { adminListAiLogs } from "@/lib/firebase/queries";
 import { formatRelative } from "@/lib/utils/dates";
+import { humanizeEnum } from "@/lib/utils/labels";
 
 export const instant = false;
 
@@ -44,7 +45,9 @@ export default async function AdminAiActivityPage() {
           <Card key={log.id}>
             <CardContent className="flex items-center justify-between py-4 text-sm">
               <div>
-                <p className="font-medium">{log.extraction_status}</p>
+                <p className="font-medium">
+                  {humanizeEnum(log.extraction_status)}
+                </p>
                 <p className="text-muted-foreground">
                   {log.model}
                   {log.error_category ? ` · ${log.error_category}` : ""}

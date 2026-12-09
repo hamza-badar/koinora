@@ -2,8 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DeleteAgreementButton } from "@/components/agreements/delete-agreement-button";
 import { RepaymentChart } from "@/components/charts/repayment-chart";
+import {
+  AgreementStatusBadge,
+  ApprovalStatusBadge,
+} from "@/components/shared/status-badge";
 import { TransactionForm } from "@/components/transactions/transaction-form";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -16,6 +19,11 @@ import {
 } from "@/lib/firebase/queries";
 import { formatMoney, addMoney } from "@/lib/utils/currency";
 import { formatDisplayDate, formatDisplayDateTime } from "@/lib/utils/dates";
+import {
+  paymentMethodLabel,
+  transactionTypeLabel,
+} from "@/lib/utils/labels";
+import { cn } from "@/lib/utils/cn";
 
 export const instant = false;
 
@@ -74,12 +82,25 @@ export default async function AgreementDetailPage({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-display text-3xl sm:text-4xl">
+            <h1
+              className={cn(
+                "text-display text-3xl sm:text-4xl",
+                agreement.status === "CANCELLED" &&
+                  "text-muted-foreground line-through",
+              )}
+            >
               {counterparty?.full_name ?? "Awaiting borrower"}
             </h1>
-            <Badge variant="secondary">{agreement.status}</Badge>
+            <AgreementStatusBadge status={agreement.status} />
           </div>
-          <p className="mt-2 text-muted-foreground">{agreement.description}</p>
+          <p
+            className={cn(
+              "mt-2 text-muted-foreground",
+              agreement.status === "CANCELLED" && "line-through",
+            )}
+          >
+            {agreement.description}
+          </p>
           <p className="mt-1 text-xs text-muted-foreground">
             Agreement {agreement.id} · Created{" "}
             {formatDisplayDate(agreement.created_at)} · You are the{" "}
@@ -167,20 +188,14 @@ export default async function AgreementDetailPage({
                     {formatDisplayDateTime(tx.transaction_date)}
                   </p>
                 </div>
-                <p className="text-sm">{tx.transaction_type.replaceAll("_", " ")}</p>
-                <p className="text-sm text-muted-foreground">{tx.payment_method}</p>
+                <p className="text-sm">
+                  {transactionTypeLabel(tx.transaction_type)}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {paymentMethodLabel(tx.payment_method)}
+                </p>
                 <div className="md:text-right">
-                  <Badge
-                    variant={
-                      tx.approval_status === "CONFIRMED"
-                        ? "success"
-                        : tx.approval_status === "REJECTED"
-                          ? "warning"
-                          : "secondary"
-                    }
-                  >
-                    {tx.approval_status}
-                  </Badge>
+                  <ApprovalStatusBadge status={tx.approval_status} />
                 </div>
               </div>
             ))

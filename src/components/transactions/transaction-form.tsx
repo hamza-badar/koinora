@@ -4,10 +4,15 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { submitTransaction } from "@/app/(dashboard)/transactions/actions";
 import { Button } from "@/components/ui/button";
+import { DateTimePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { PaymentMethod, TransactionType } from "@/types/enums";
+import {
+  paymentMethodLabel,
+  transactionTypeLabel,
+} from "@/lib/utils/labels";
 
 export function TransactionForm({
   agreementId,
@@ -154,12 +159,10 @@ export function TransactionForm({
         </div>
         <div className="space-y-2">
           <Label htmlFor="when">Date & time</Label>
-          <Input
+          <DateTimePicker
             id="when"
-            type="datetime-local"
-            required
             value={transactionDate}
-            onChange={(e) => setTransactionDate(e.target.value)}
+            onChange={setTransactionDate}
           />
         </div>
       </div>
@@ -168,7 +171,7 @@ export function TransactionForm({
         <div className="space-y-2">
           <Label>Type</Label>
           <select
-            className="flex h-10 w-full rounded-lg border border-input bg-background px-3 text-sm"
+            className="flex h-11 w-full rounded-2xl border border-border/70 bg-card/70 px-4 text-sm font-medium dark:bg-white/5"
             value={transactionType}
             onChange={(e) =>
               setTransactionType(e.target.value as TransactionType)
@@ -176,7 +179,7 @@ export function TransactionForm({
           >
             {types.map((t) => (
               <option key={t} value={t}>
-                {t}
+                {transactionTypeLabel(t)}
               </option>
             ))}
           </select>
@@ -184,7 +187,7 @@ export function TransactionForm({
         <div className="space-y-2">
           <Label>Payment method</Label>
           <select
-            className="flex h-10 w-full rounded-lg border border-input bg-background px-3 text-sm"
+            className="flex h-11 w-full rounded-2xl border border-border/70 bg-card/70 px-4 text-sm font-medium dark:bg-white/5"
             value={paymentMethod}
             onChange={(e) =>
               setPaymentMethod(e.target.value as PaymentMethod)
@@ -193,7 +196,7 @@ export function TransactionForm({
             {["UPI", "BANK_TRANSFER", "IMPS", "NEFT", "RTGS", "CASH", "OTHER"].map(
               (m) => (
                 <option key={m} value={m}>
-                  {m}
+                  {paymentMethodLabel(m)}
                 </option>
               ),
             )}
