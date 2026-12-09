@@ -2,7 +2,7 @@
 
 **Every agreement. Every payment. In sync.**
 
-Peer-to-peer lending and repayment tracking with mutual transaction confirmation, private screenshot storage, Gemini-assisted extraction (review-only), deterministic forecasts, and an admin audit surface.
+Peer-to-peer lending and repayment tracking with mutual transaction confirmation, Gemini-assisted receipt extraction (review-only, images not stored), deterministic forecasts, and an admin audit surface.
 
 ## Stack
 
@@ -33,7 +33,7 @@ See `.env.example` and **`FIREBASE_SETUP.md`** (step-by-step with screenshots lo
 - `NEXT_PUBLIC_FIREBASE_API_KEY`
 - `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`
 - `NEXT_PUBLIC_FIREBASE_PROJECT_ID`
-- `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`
+- `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET` — optional / unused on free tier
 - `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`
 - `NEXT_PUBLIC_FIREBASE_APP_ID`
 - `NEXT_PUBLIC_APP_URL`
@@ -58,7 +58,7 @@ Follow **`FIREBASE_SETUP.md`**:
 
 1. Enable Google Authentication
 2. Create Firestore + paste `firebase/firestore.rules`
-3. Create Storage + paste `firebase/storage.rules`
+3. Skip Storage on free tier (screenshots are extract-only, not stored)
 4. Register a Web app → copy config into `.env.local`
 5. Generate service account key → map into Admin env vars
 6. Set `ADMIN_EMAIL` to your Google login

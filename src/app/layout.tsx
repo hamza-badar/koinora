@@ -55,6 +55,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
+      data-scroll-behavior="smooth"
       className={`${plusJakarta.variable} ${plusJakartaDisplay.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <head>

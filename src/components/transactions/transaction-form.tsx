@@ -126,13 +126,6 @@ export function TransactionForm({
         return;
       }
 
-      if (file) {
-        const body = new FormData();
-        body.append("file", file);
-        body.append("transaction_id", res.transactionId);
-        await fetch("/api/storage/upload", { method: "POST", body });
-      }
-
       toast.success("Transaction submitted for confirmation");
       setAmount("");
       setReference("");
@@ -157,12 +150,13 @@ export function TransactionForm({
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <div className="rounded-xl border border-border bg-muted/30 p-4 text-sm text-muted-foreground">
-        Screenshots may be processed by Google Gemini for field extraction.
-        AI output is never proof of payment and never updates balances.
+        Optional: pick a receipt screenshot and run Extract with Gemini to fill
+        the form. The image is processed in memory only — it is not uploaded or
+        stored. AI output is never proof of payment and never updates balances.
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="screenshot">Transaction screenshot (optional)</Label>
+        <Label htmlFor="screenshot">Receipt screenshot for extract (optional)</Label>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <Input
             id="screenshot"
@@ -182,11 +176,11 @@ export function TransactionForm({
         </div>
         {!file ? (
           <p className="text-xs text-muted-foreground">
-            Choose a receipt screenshot to enable extraction.
+            Choose a receipt screenshot to enable extraction. Nothing is saved.
           </p>
         ) : (
           <p className="text-xs text-muted-foreground">
-            Selected: {file.name}
+            Selected: {file.name} (used for extract only)
           </p>
         )}
       </div>

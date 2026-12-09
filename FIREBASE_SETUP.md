@@ -24,11 +24,11 @@ Koinora uses **Firebase Auth + Firestore + Storage** (not Supabase).
 3. Pick a region (e.g. `asia-south1`)
 4. Open **Rules** and paste contents of `firebase/firestore.rules` → Publish
 
-## 4) Create Storage
+## 4) Storage — skip on free tier
 
-1. **Build → Storage → Get started**
-2. Start in production mode
-3. Open **Rules** and paste contents of `firebase/storage.rules` → Publish
+Koinora does **not** require Firebase Storage. Receipt screenshots are only sent to Gemini for in-memory field extraction and are **not uploaded or saved**.
+
+You can leave `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET` empty or unused. `firebase/storage.rules` is unused unless you later enable paid Storage.
 
 ## 5) Web app config values (client)
 
@@ -94,4 +94,4 @@ Open http://localhost:3000/auth/login → Continue with Google.
 - **Popup blocked / unauthorized domain**: add domain under Authentication → Authorized domains
 - **OAuth consent screen**: Google Cloud may ask you to configure consent the first time
 - **Missing Firestore index**: first query may show a link in terminal/logs to create a composite index — click it
-- **Storage upload fails**: ensure Admin private key is valid and bucket name matches `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`
+- **Screenshot upload**: not used — extract fills the form only; nothing is stored

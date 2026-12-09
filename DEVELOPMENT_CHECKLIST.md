@@ -51,7 +51,7 @@ Track phase completion. Update after each phase.
 
 ## Phase 5 — Gemini AI
 
-- [x] Private screenshot upload (Storage API)
+- [x] Gemini screenshot extract (in-memory only; Storage not required)
 - [x] Server-side extraction endpoint
 - [x] Zod-validated structured output
 - [x] Editable review via form prefill
