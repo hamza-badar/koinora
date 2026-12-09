@@ -156,16 +156,27 @@ export default async function AgreementDetailPage({
         </CardContent>
       </Card>
 
-      {agreement.status === "ACTIVE" ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>Add transaction</CardTitle>
-          </CardHeader>
-          <CardContent>
+      <Card>
+        <CardHeader>
+          <CardTitle>Add transaction</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {agreement.status === "ACTIVE" ? (
             <TransactionForm agreementId={agreement.id} role={role} />
-          </CardContent>
-        </Card>
-      ) : null}
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              {agreement.status === "AWAITING_ACCEPTANCE"
+                ? "Transactions and Gemini extract are available after the other party accepts this agreement."
+                : agreement.status === "CANCELLED" ||
+                    agreement.status === "DECLINED"
+                  ? "This agreement is closed, so new transactions and extract are unavailable."
+                  : agreement.status === "COMPLETED"
+                    ? "This agreement is completed. New transactions are closed."
+                    : "New transactions are unavailable for this agreement status."}
+            </p>
+          )}
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>

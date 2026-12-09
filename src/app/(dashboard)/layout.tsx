@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { io } from "next/cache";
 import { AppShell } from "@/components/layout/app-shell";
 import { requireProfile } from "@/lib/firebase/auth";
 import { getUnreadNotificationCount } from "@/lib/firebase/queries";
@@ -7,6 +8,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 export const instant = false;
 
 async function DashboardShell({ children }: { children: React.ReactNode }) {
+  // Defer before Firebase session verify (uses Date.now under Partial Prefetching).
+  await io();
   const profile = await requireProfile();
   const unreadCount = await getUnreadNotificationCount(profile.id);
 
