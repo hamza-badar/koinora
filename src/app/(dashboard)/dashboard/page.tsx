@@ -82,9 +82,9 @@ export default async function DashboardPage() {
         ))}
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
+      <div className="grid min-w-0 gap-6 xl:grid-cols-[1.4fr_1fr]">
+        <Card className="min-w-0">
+          <CardHeader className="flex flex-col items-start gap-2 space-y-0 md:flex-row md:items-center md:justify-between">
             <CardTitle>Active agreements</CardTitle>
             <Button asChild variant="ghost" size="sm">
               <Link href="/agreements">View all</Link>
@@ -108,19 +108,24 @@ export default async function DashboardPage() {
                   <Link
                     key={agreement.id}
                     href={`/agreements/${agreement.id}`}
-                    className="block rounded-xl border border-border p-4 transition hover:border-primary/40"
+                    className="block min-w-0 rounded-xl border border-border p-4 transition hover:border-primary/40"
                   >
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <p className="font-medium">{agreement.description}</p>
+                    <div className="flex flex-col items-start gap-2 md:flex-row md:items-start md:justify-between md:gap-3">
+                      <div className="min-w-0">
+                        <p className="break-words font-medium">
+                          {agreement.description}
+                        </p>
                         <p className="mt-1 text-xs text-muted-foreground">
                           {role} · {formatDisplayDate(agreement.start_date)}
                         </p>
                       </div>
-                      <AgreementStatusBadge status={agreement.status} />
+                      <AgreementStatusBadge
+                        status={agreement.status}
+                        className="shrink-0"
+                      />
                     </div>
-                    <div className="mt-3 flex items-center justify-between text-sm">
-                      <span>
+                    <div className="mt-3 flex flex-col gap-1 text-sm md:flex-row md:items-center md:justify-between">
+                      <span className="break-words">
                         {formatMoney(
                           Number(agreement.confirmed_paid),
                           agreement.currency,
@@ -146,8 +151,8 @@ export default async function DashboardPage() {
           </CardContent>
         </Card>
 
-        <div className="space-y-6">
-          <Card>
+        <div className="min-w-0 space-y-6">
+          <Card className="min-w-0">
             <CardHeader>
               <CardTitle>Pending approvals</CardTitle>
             </CardHeader>
@@ -161,9 +166,9 @@ export default async function DashboardPage() {
                   <Link
                     key={tx.id}
                     href="/approvals"
-                    className="block rounded-lg border border-border px-3 py-2 text-sm hover:border-primary/40"
+                    className="block min-w-0 rounded-lg border border-border px-3 py-3 text-sm hover:border-primary/40 md:py-2"
                   >
-                    <div className="flex justify-between gap-2">
+                    <div className="flex flex-col items-start gap-2 md:flex-row md:items-center md:justify-between">
                       <span className="font-medium">
                         {formatMoney(Number(tx.amount), tx.currency)}
                       </span>
@@ -179,7 +184,7 @@ export default async function DashboardPage() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="min-w-0">
             <CardHeader>
               <CardTitle>Recent activity</CardTitle>
             </CardHeader>
@@ -191,11 +196,11 @@ export default async function DashboardPage() {
                   <Link
                     key={agreement.id}
                     href={`/agreements/${agreement.id}`}
-                    className="flex items-center justify-between rounded-lg border border-border px-3 py-2 text-sm hover:border-primary/40"
+                    className="flex min-w-0 flex-col gap-3 rounded-lg border border-border px-3 py-3 text-sm hover:border-primary/40 md:flex-row md:items-center md:justify-between md:py-2"
                   >
                     <div className="min-w-0">
                       <p
-                        className={`truncate font-medium ${
+                        className={`break-words font-medium md:truncate ${
                           agreement.status === "CANCELLED"
                             ? "text-muted-foreground line-through"
                             : ""
@@ -207,14 +212,14 @@ export default async function DashboardPage() {
                         {formatRelative(agreement.updated_at)}
                       </p>
                     </div>
-                    <div className="shrink-0 text-right">
+                    <div className="md:shrink-0 md:text-right">
                       <p>
                         {formatMoney(
                           Number(agreement.principal_amount),
                           agreement.currency,
                         )}
                       </p>
-                      <div className="mt-1 flex justify-end">
+                      <div className="mt-1 flex md:justify-end">
                         <AgreementStatusBadge status={agreement.status} />
                       </div>
                     </div>
