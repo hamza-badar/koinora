@@ -12,7 +12,7 @@ export function LoginPanel() {
   const next = searchParams.get("next") ?? "/dashboard";
 
   return (
-    <Card className="w-full max-w-md border-white/60 bg-white/85 dark:border-white/10">
+    <Card className="surface-panel w-full max-w-md border-border/70 bg-card/90">
       <CardHeader className="space-y-4 text-center">
         <div className="mx-auto">
           <LogoMark className="h-12 w-12" />
