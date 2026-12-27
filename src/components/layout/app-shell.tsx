@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Bell, Menu } from "lucide-react";
 import { Logo } from "@/components/shared/logo";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
@@ -20,26 +20,33 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 type AppShellProps = {
-  children: React.ReactNode;
+  children: ReactNode;
   profile: {
     full_name: string;
     email: string;
     avatar_url: string | null;
     role: string;
   };
-  /** Streamed server slot so unread count never blocks page content. */
-  unreadBadge?: React.ReactNode;
+  unreadBadge?: ReactNode;
 };
+
+function initialsFrom(name: string | null | undefined, email: string | null | undefined) {
+  const source = (name?.trim() || email?.trim() || "U").replace(/\s+/g, " ");
+  const parts = source.split(" ").filter(Boolean);
+  if (!parts.length) return "U";
+  return parts
+    .slice(0, 2)
+    .map((part) => part.charAt(0))
+    .join("")
+    .toUpperCase();
+}
 
 export function AppShell({ children, profile, unreadBadge }: AppShellProps) {
   const pathname = usePathname();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const initials = profile.full_name
-    .split(" ")
-    .map((p) => p[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
+  const displayName = profile.full_name?.trim() || profile.email || "User";
+  const initials = initialsFrom(profile.full_name, profile.email);
+  const isAdmin = profile.role === "ADMIN";
 
   useEffect(() => {
     setMobileNavOpen(false);
@@ -51,7 +58,7 @@ export function AppShell({ children, profile, unreadBadge }: AppShellProps) {
         <div className="flex h-[4.25rem] items-center px-5">
           <Logo variant="sidebar" href="/dashboard" />
         </div>
-        <SidebarNav isAdmin={profile.role === "ADMIN"} />
+        <SidebarNav isAdmin={isAdmin} />
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -72,7 +79,7 @@ export function AppShell({ children, profile, unreadBadge }: AppShellProps) {
                   />
                 </div>
                 <SidebarNav
-                  isAdmin={profile.role === "ADMIN"}
+                  isAdmin={isAdmin}
                   onNavigate={() => setMobileNavOpen(false)}
                 />
               </SheetContent>
@@ -90,17 +97,27 @@ export function AppShell({ children, profile, unreadBadge }: AppShellProps) {
             </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="relative h-10 w-10 rounded-full p-0">
+                <Button
+                  variant="ghost"
+                  className="relative h-10 w-10 rounded-full p-0"
+                >
                   <Avatar className="h-10 w-10">
-                    <AvatarImage src={profile.avatar_url ?? undefined} alt={profile.full_name} />
-                    <AvatarFallback className="font-semibold">{initials}</AvatarFallback>
+                    <AvatarImage
+                      src={profile.avatar_url ?? undefined}
+                      alt={displayName}
+                    />
+                    <AvatarFallback className="font-semibold">
+                      {initials}
+                    </AvatarFallback>
                   </Avatar>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="rounded-2xl">
                 <DropdownMenuLabel>
                   <div className="flex flex-col">
-                    <span className="font-semibold tracking-tight">{profile.full_name}</span>
+                    <span className="font-semibold tracking-tight">
+                      {displayName}
+                    </span>
                     <span className="text-xs font-normal text-muted-foreground">
                       {profile.email}
                     </span>

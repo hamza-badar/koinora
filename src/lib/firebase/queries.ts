@@ -53,30 +53,16 @@ export async function getProfileById(userId: string) {
 }
 
 export async function getTransactionsForAgreement(agreementId: string) {
-  const db = getAdminDb();
-  try {
-    const snap = await db
-      .collection("transactions")
-      .where("agreement_id", "==", agreementId)
-      .orderBy("transaction_date", "asc")
-      .get();
-    return snap.docs.map((doc) => ({
+  const snap = await getAdminDb()
+    .collection("transactions")
+    .where("agreement_id", "==", agreementId)
+    .get();
+  return snap.docs
+    .map((doc) => ({
       id: doc.id,
       ...(doc.data() as Omit<Transaction, "id">),
-    }));
-  } catch {
-    // Composite index may still be building; fall back until it is ready.
-    const snap = await db
-      .collection("transactions")
-      .where("agreement_id", "==", agreementId)
-      .get();
-    return snap.docs
-      .map((doc) => ({
-        id: doc.id,
-        ...(doc.data() as Omit<Transaction, "id">),
-      }))
-      .sort((a, b) => a.transaction_date.localeCompare(b.transaction_date));
-  }
+    }))
+    .sort((a, b) => a.transaction_date.localeCompare(b.transaction_date));
 }
 
 export async function getTransactionById(transactionId: string) {
@@ -99,31 +85,17 @@ export async function getUnreadNotificationCount(userId: string) {
 }
 
 export async function getNotificationsForUser(userId: string, limit = 50) {
-  const db = getAdminDb();
-  try {
-    const snap = await db
-      .collection("notifications")
-      .where("user_id", "==", userId)
-      .orderBy("created_at", "desc")
-      .limit(limit)
-      .get();
-    return snap.docs.map((doc) => ({
+  const snap = await getAdminDb()
+    .collection("notifications")
+    .where("user_id", "==", userId)
+    .get();
+  return snap.docs
+    .map((doc) => ({
       id: doc.id,
       ...(doc.data() as Omit<Notification, "id">),
-    }));
-  } catch {
-    const snap = await db
-      .collection("notifications")
-      .where("user_id", "==", userId)
-      .get();
-    return snap.docs
-      .map((doc) => ({
-        id: doc.id,
-        ...(doc.data() as Omit<Notification, "id">),
-      }))
-      .sort((a, b) => b.created_at.localeCompare(a.created_at))
-      .slice(0, limit);
-  }
+    }))
+    .sort((a, b) => b.created_at.localeCompare(a.created_at))
+    .slice(0, limit);
 }
 
 export async function getPendingApprovalsForUser(userId: string) {

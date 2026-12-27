@@ -8,12 +8,14 @@ export const instant = false;
 
 export default async function ProfilePage() {
   const profile = await requireProfile();
-  const initials = profile.full_name
-    .split(" ")
-    .map((p) => p[0])
-    .join("")
+  const displayName = profile.full_name?.trim() || profile.email || "User";
+  const initials = displayName
+    .split(/\s+/)
+    .filter(Boolean)
     .slice(0, 2)
-    .toUpperCase();
+    .map((part) => part.charAt(0))
+    .join("")
+    .toUpperCase() || "U";
 
   return (
     <div className="mx-auto max-w-xl space-y-6">
@@ -25,7 +27,7 @@ export default async function ProfilePage() {
             <AvatarFallback>{initials}</AvatarFallback>
           </Avatar>
           <div>
-            <CardTitle>{profile.full_name}</CardTitle>
+            <CardTitle>{displayName}</CardTitle>
             <p className="text-sm text-muted-foreground">{profile.email}</p>
           </div>
         </CardHeader>

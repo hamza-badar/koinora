@@ -12,8 +12,10 @@ import {
 import { isAdminEmail } from "@/lib/security/admin";
 import type { Profile, UserRole } from "@/types/database";
 
+type SessionUser = { uid: string; email?: string };
+
 /** Deduped per request — layout + page share one verify + profile fetch. */
-export const getSessionUser = cache(async () => {
+export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   // Firebase cookie verify uses Date.now(); opt out of prerender shell.
   await io();
 
@@ -22,9 +24,8 @@ export const getSessionUser = cache(async () => {
   if (!session) return null;
 
   try {
-    // checkRevoked=false avoids an extra Auth round-trip on every page load
     const decoded = await getAdminAuth().verifySessionCookie(session, false);
-    return decoded;
+    return { uid: decoded.uid, email: decoded.email };
   } catch {
     return null;
   }
