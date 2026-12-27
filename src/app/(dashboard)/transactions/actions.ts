@@ -245,6 +245,13 @@ export async function approveTransaction(raw: unknown) {
       created_at: now,
     });
 
+    await markRelatedApprovalNotificationsRead(
+      db,
+      profile.id,
+      parsed.data.transaction_id,
+      now,
+    );
+
     await idemRef.set({
       user_id: profile.id,
       key: parsed.data.idempotency_key,
@@ -316,10 +323,43 @@ export async function rejectTransaction(raw: unknown) {
     created_at: now,
   });
 
+  await markRelatedApprovalNotificationsRead(
+    db,
+    profile.id,
+    parsed.data.transaction_id,
+    now,
+  );
+
   revalidatePath(`/agreements/${tx.agreement_id}`);
   revalidatePath("/approvals");
   revalidatePath("/dashboard");
   revalidatePath("/notifications");
 
   return { ok: true as const };
+}
+
+async function markRelatedApprovalNotificationsRead(
+  db: FirebaseFirestore.Firestore,
+  userId: string,
+  transactionId: string,
+  readAt: string,
+) {
+  const snap = await db
+    .collection("notifications")
+    .where("user_id", "==", userId)
+    .where("related_transaction_id", "==", transactionId)
+    .get();
+
+  if (snap.empty) return;
+
+  const batch = db.batch();
+  for (const doc of snap.docs) {
+    const type = doc.data()?.type as string | undefined;
+    if (type !== "REPAYMENT_SUBMITTED" && type !== "ADDITIONAL_LENDING") {
+      continue;
+    }
+    if (doc.data()?.read_at) continue;
+    batch.update(doc.ref, { read_at: readAt });
+  }
+  await batch.commit();
 }

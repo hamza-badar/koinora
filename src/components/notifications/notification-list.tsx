@@ -10,8 +10,8 @@ import { MarkReadButton } from "@/components/notifications/mark-read-button";
 import { ApprovalStatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import type { NotificationWithStatus } from "@/lib/firebase/queries";
 import { formatRelative } from "@/lib/utils/dates";
-import type { Notification } from "@/types/database";
 
 function isReceiverApprovalRequest(type: string) {
   return type === "REPAYMENT_SUBMITTED" || type === "ADDITIONAL_LENDING";
@@ -24,7 +24,7 @@ function isSenderOutcome(type: string) {
 export function NotificationList({
   notifications,
 }: {
-  notifications: Notification[];
+  notifications: NotificationWithStatus[];
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -44,6 +44,12 @@ export function NotificationList({
       {notifications.map((n) => {
         const receiverRequest = isReceiverApprovalRequest(n.type);
         const senderOutcome = isSenderOutcome(n.type);
+        const liveStatus = n.related_approval_status;
+        const stillPending =
+          receiverRequest && liveStatus === "PENDING_CONFIRMATION";
+        const alreadyResolved =
+          receiverRequest &&
+          (liveStatus === "CONFIRMED" || liveStatus === "REJECTED");
         const approvalHref = n.related_transaction_id
           ? `/approvals?tx=${n.related_transaction_id}`
           : "/approvals";
@@ -56,18 +62,32 @@ export function NotificationList({
             <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <CardTitle className="text-base">{n.title}</CardTitle>
-                  {n.type === "TRANSACTION_APPROVED" ? (
+                  <CardTitle className="text-base">
+                    {alreadyResolved
+                      ? liveStatus === "CONFIRMED"
+                        ? "Transaction confirmed"
+                        : "Transaction rejected"
+                      : n.title}
+                  </CardTitle>
+                  {n.type === "TRANSACTION_APPROVED" ||
+                  (receiverRequest && liveStatus === "CONFIRMED") ? (
                     <ApprovalStatusBadge status="CONFIRMED" />
                   ) : null}
-                  {n.type === "TRANSACTION_REJECTED" ? (
+                  {n.type === "TRANSACTION_REJECTED" ||
+                  (receiverRequest && liveStatus === "REJECTED") ? (
                     <ApprovalStatusBadge status="REJECTED" />
                   ) : null}
-                  {receiverRequest ? (
+                  {stillPending ? (
                     <ApprovalStatusBadge status="PENDING_CONFIRMATION" />
                   ) : null}
                 </div>
-                <p className="mt-1 text-sm text-muted-foreground">{n.message}</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {alreadyResolved
+                    ? liveStatus === "CONFIRMED"
+                      ? "This transaction has already been confirmed."
+                      : "This transaction has already been rejected."
+                    : n.message}
+                </p>
                 <p className="mt-2 text-xs text-muted-foreground">
                   {formatRelative(n.created_at)}
                 </p>
@@ -75,7 +95,7 @@ export function NotificationList({
               {!n.read_at ? <MarkReadButton id={n.id} /> : null}
             </CardHeader>
             <CardContent className="flex flex-wrap gap-2">
-              {receiverRequest ? (
+              {stillPending ? (
                 <>
                   <Button asChild variant="outline" size="sm">
                     <Link
@@ -111,6 +131,19 @@ export function NotificationList({
                     </Button>
                   ) : null}
                 </>
+              ) : null}
+
+              {alreadyResolved && agreementHref ? (
+                <Button asChild variant="outline" size="sm">
+                  <Link
+                    href={agreementHref}
+                    onClick={() => {
+                      if (!n.read_at) void markNotificationRead(n.id);
+                    }}
+                  >
+                    View agreement
+                  </Link>
+                </Button>
               ) : null}
 
               {senderOutcome && agreementHref ? (

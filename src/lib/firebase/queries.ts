@@ -10,6 +10,11 @@ import type {
   Profile,
   Transaction,
 } from "@/types/database";
+import type { ApprovalStatus } from "@/types/enums";
+
+export type NotificationWithStatus = Notification & {
+  related_approval_status: ApprovalStatus | null;
+};
 
 /** Deduped per request — layout/pages/actions share one agreements fan-out. */
 export const getAgreementsForUser = cache(async (userId: string) => {
@@ -84,18 +89,45 @@ export async function getUnreadNotificationCount(userId: string) {
   return snap.data().count;
 }
 
-export async function getNotificationsForUser(userId: string, limit = 50) {
-  const snap = await getAdminDb()
-    .collection("notifications")
-    .where("user_id", "==", userId)
-    .get();
-  return snap.docs
+export async function getNotificationsForUser(
+  userId: string,
+  limit = 50,
+): Promise<NotificationWithStatus[]> {
+  const db = getAdminDb();
+  const snap = await db.collection("notifications").where("user_id", "==", userId).get();
+  const notifications = snap.docs
     .map((doc) => ({
       id: doc.id,
       ...(doc.data() as Omit<Notification, "id">),
     }))
     .sort((a, b) => b.created_at.localeCompare(a.created_at))
     .slice(0, limit);
+
+  const txIds = [
+    ...new Set(
+      notifications
+        .map((n) => n.related_transaction_id)
+        .filter((id): id is string => Boolean(id)),
+    ),
+  ];
+
+  const statusByTxId = new Map<string, ApprovalStatus>();
+  if (txIds.length) {
+    const refs = txIds.map((id) => db.collection("transactions").doc(id));
+    const txSnaps = await db.getAll(...refs);
+    for (const txSnap of txSnaps) {
+      if (!txSnap.exists) continue;
+      const status = txSnap.data()?.approval_status as ApprovalStatus | undefined;
+      if (status) statusByTxId.set(txSnap.id, status);
+    }
+  }
+
+  return notifications.map((n) => ({
+    ...n,
+    related_approval_status: n.related_transaction_id
+      ? statusByTxId.get(n.related_transaction_id) ?? null
+      : null,
+  }));
 }
 
 export async function getPendingApprovalsForUser(userId: string) {
