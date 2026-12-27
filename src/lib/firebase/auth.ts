@@ -54,6 +54,25 @@ export async function requireProfile(): Promise<Profile> {
   return profile;
 }
 
+/**
+ * Verify the session, then load profile and page data in parallel.
+ * Cuts a serial Firestore round-trip on data-heavy screens.
+ */
+export async function requireProfileWithData<T>(
+  load: (userId: string) => Promise<T>,
+): Promise<{ profile: Profile; data: T }> {
+  const user = await requireUser();
+  const [profile, data] = await Promise.all([
+    getCurrentProfile(),
+    load(user.uid),
+  ]);
+  if (!profile) redirect("/auth/login");
+  if (profile.account_status !== "ACTIVE") {
+    redirect("/auth/login?error=account_inactive");
+  }
+  return { profile, data };
+}
+
 export async function requireAdmin(): Promise<Profile> {
   const profile = await requireProfile();
   if (profile.role !== "ADMIN") redirect("/dashboard");

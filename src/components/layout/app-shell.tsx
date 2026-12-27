@@ -27,10 +27,11 @@ type AppShellProps = {
     avatar_url: string | null;
     role: string;
   };
-  unreadCount?: number;
+  /** Streamed server slot so unread count never blocks page content. */
+  unreadBadge?: React.ReactNode;
 };
 
-export function AppShell({ children, profile, unreadCount = 0 }: AppShellProps) {
+export function AppShell({ children, profile, unreadBadge }: AppShellProps) {
   const pathname = usePathname();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const initials = profile.full_name
@@ -84,9 +85,7 @@ export function AppShell({ children, profile, unreadCount = 0 }: AppShellProps) 
             <Button asChild variant="ghost" size="icon" className="relative">
               <Link href="/notifications" aria-label="Notifications">
                 <Bell className="h-4 w-4" />
-                {unreadCount > 0 ? (
-                  <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-primary" />
-                ) : null}
+                {unreadBadge}
               </Link>
             </Button>
             <DropdownMenu>

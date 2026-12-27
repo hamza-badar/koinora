@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { computeProgressPercent } from "@/lib/calculations/balance";
-import { requireProfile } from "@/lib/firebase/auth";
+import { requireProfileWithData } from "@/lib/firebase/auth";
 import {
   getAgreementForParticipant,
   getProfileById,
@@ -27,20 +27,25 @@ export default async function AgreementDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const profile = await requireProfile();
-  const agreement = await getAgreementForParticipant(id, profile.id);
-  if (!agreement) notFound();
+  const { profile, data } = await requireProfileWithData(async (userId) => {
+    const agreement = await getAgreementForParticipant(id, userId);
+    if (!agreement) return null;
 
-  const counterpartyId =
-    agreement.lender_id === profile.id
-      ? agreement.borrower_id
-      : agreement.lender_id;
+    const counterpartyId =
+      agreement.lender_id === userId
+        ? agreement.borrower_id
+        : agreement.lender_id;
 
-  const [counterparty, transactions] = await Promise.all([
-    counterpartyId ? getProfileById(counterpartyId) : Promise.resolve(null),
-    getTransactionsForAgreement(id),
-  ]);
+    const [counterparty, transactions] = await Promise.all([
+      counterpartyId ? getProfileById(counterpartyId) : Promise.resolve(null),
+      getTransactionsForAgreement(id),
+    ]);
 
+    return { agreement, counterparty, transactions };
+  });
+  if (!data) notFound();
+
+  const { agreement, counterparty, transactions } = data;
   const role = agreement.lender_id === profile.id ? "LENDER" : "BORROWER";
   const canDelete =
     role === "LENDER" &&

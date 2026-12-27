@@ -1,14 +1,15 @@
 import { markAllNotificationsRead } from "./actions";
 import { NotificationList } from "@/components/notifications/notification-list";
 import { Button } from "@/components/ui/button";
-import { requireProfile } from "@/lib/firebase/auth";
+import { requireProfileWithData } from "@/lib/firebase/auth";
 import { getNotificationsForUser } from "@/lib/firebase/queries";
 
 export const instant = false;
 
 export default async function NotificationsPage() {
-  const profile = await requireProfile();
-  const notifications = await getNotificationsForUser(profile.id);
+  const { data: notifications } = await requireProfileWithData(
+    getNotificationsForUser,
+  );
 
   return (
     <div className="space-y-6">

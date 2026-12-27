@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { getAdminDb } from "@/lib/firebase/admin";
 import type {
   AiExtractionLog,
@@ -10,7 +11,8 @@ import type {
   Transaction,
 } from "@/types/database";
 
-export async function getAgreementsForUser(userId: string) {
+/** Deduped per request — layout/pages/actions share one agreements fan-out. */
+export const getAgreementsForUser = cache(async (userId: string) => {
   const db = getAdminDb();
   const [asLender, asBorrower] = await Promise.all([
     db.collection("agreements").where("lender_id", "==", userId).get(),
@@ -18,10 +20,15 @@ export async function getAgreementsForUser(userId: string) {
   ]);
   const map = new Map<string, LendingAgreement>();
   for (const doc of [...asLender.docs, ...asBorrower.docs]) {
-    map.set(doc.id, { id: doc.id, ...(doc.data() as Omit<LendingAgreement, "id">) });
+    map.set(doc.id, {
+      id: doc.id,
+      ...(doc.data() as Omit<LendingAgreement, "id">),
+    });
   }
-  return [...map.values()].sort((a, b) => b.updated_at.localeCompare(a.updated_at));
-}
+  return [...map.values()].sort((a, b) =>
+    b.updated_at.localeCompare(a.updated_at),
+  );
+});
 
 export async function getAgreementForParticipant(
   agreementId: string,
@@ -46,13 +53,30 @@ export async function getProfileById(userId: string) {
 }
 
 export async function getTransactionsForAgreement(agreementId: string) {
-  const snap = await getAdminDb()
-    .collection("transactions")
-    .where("agreement_id", "==", agreementId)
-    .get();
-  return snap.docs
-    .map((doc) => ({ id: doc.id, ...(doc.data() as Omit<Transaction, "id">) }))
-    .sort((a, b) => a.transaction_date.localeCompare(b.transaction_date));
+  const db = getAdminDb();
+  try {
+    const snap = await db
+      .collection("transactions")
+      .where("agreement_id", "==", agreementId)
+      .orderBy("transaction_date", "asc")
+      .get();
+    return snap.docs.map((doc) => ({
+      id: doc.id,
+      ...(doc.data() as Omit<Transaction, "id">),
+    }));
+  } catch {
+    // Composite index may still be building; fall back until it is ready.
+    const snap = await db
+      .collection("transactions")
+      .where("agreement_id", "==", agreementId)
+      .get();
+    return snap.docs
+      .map((doc) => ({
+        id: doc.id,
+        ...(doc.data() as Omit<Transaction, "id">),
+      }))
+      .sort((a, b) => a.transaction_date.localeCompare(b.transaction_date));
+  }
 }
 
 export async function getTransactionById(transactionId: string) {
@@ -75,14 +99,31 @@ export async function getUnreadNotificationCount(userId: string) {
 }
 
 export async function getNotificationsForUser(userId: string, limit = 50) {
-  const snap = await getAdminDb()
-    .collection("notifications")
-    .where("user_id", "==", userId)
-    .get();
-  return snap.docs
-    .map((doc) => ({ id: doc.id, ...(doc.data() as Omit<Notification, "id">) }))
-    .sort((a, b) => b.created_at.localeCompare(a.created_at))
-    .slice(0, limit);
+  const db = getAdminDb();
+  try {
+    const snap = await db
+      .collection("notifications")
+      .where("user_id", "==", userId)
+      .orderBy("created_at", "desc")
+      .limit(limit)
+      .get();
+    return snap.docs.map((doc) => ({
+      id: doc.id,
+      ...(doc.data() as Omit<Notification, "id">),
+    }));
+  } catch {
+    const snap = await db
+      .collection("notifications")
+      .where("user_id", "==", userId)
+      .get();
+    return snap.docs
+      .map((doc) => ({
+        id: doc.id,
+        ...(doc.data() as Omit<Notification, "id">),
+      }))
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))
+      .slice(0, limit);
+  }
 }
 
 export async function getPendingApprovalsForUser(userId: string) {
@@ -113,50 +154,51 @@ export async function getPendingApprovalsForUser(userId: string) {
     .sort((a, b) => b.created_at.localeCompare(a.created_at));
 }
 
-export async function adminCount(collection: string, field?: string, value?: string) {
+export async function adminCount(
+  collection: string,
+  field?: string,
+  value?: string,
+) {
   const db = getAdminDb();
-  const snap = field && value
-    ? await db.collection(collection).where(field, "==", value).get()
-    : await db.collection(collection).get();
-  return snap.size;
+  const query =
+    field && value
+      ? db.collection(collection).where(field, "==", value)
+      : db.collection(collection);
+  const snap = await query.count().get();
+  return snap.data().count;
+}
+
+async function adminListSorted<T extends { created_at: string }>(
+  collection: string,
+  limit: number,
+) {
+  const snap = await getAdminDb()
+    .collection(collection)
+    .orderBy("created_at", "desc")
+    .limit(limit)
+    .get();
+  return snap.docs.map((doc) => ({
+    id: doc.id,
+    ...(doc.data() as Omit<T, "id">),
+  })) as Array<T & { id: string }>;
 }
 
 export async function adminListProfiles(limit = 100) {
-  const snap = await getAdminDb().collection("profiles").get();
-  return snap.docs
-    .map((doc) => ({ id: doc.id, ...(doc.data() as Omit<Profile, "id">) }))
-    .sort((a, b) => b.created_at.localeCompare(a.created_at))
-    .slice(0, limit);
+  return adminListSorted<Profile>("profiles", limit);
 }
 
 export async function adminListAgreements(limit = 100) {
-  const snap = await getAdminDb().collection("agreements").get();
-  return snap.docs
-    .map((doc) => ({ id: doc.id, ...(doc.data() as Omit<LendingAgreement, "id">) }))
-    .sort((a, b) => b.created_at.localeCompare(a.created_at))
-    .slice(0, limit);
+  return adminListSorted<LendingAgreement>("agreements", limit);
 }
 
 export async function adminListTransactions(limit = 100) {
-  const snap = await getAdminDb().collection("transactions").get();
-  return snap.docs
-    .map((doc) => ({ id: doc.id, ...(doc.data() as Omit<Transaction, "id">) }))
-    .sort((a, b) => b.created_at.localeCompare(a.created_at))
-    .slice(0, limit);
+  return adminListSorted<Transaction>("transactions", limit);
 }
 
 export async function adminListAiLogs(limit = 100) {
-  const snap = await getAdminDb().collection("ai_extraction_logs").get();
-  return snap.docs
-    .map((doc) => ({ id: doc.id, ...(doc.data() as Omit<AiExtractionLog, "id">) }))
-    .sort((a, b) => b.created_at.localeCompare(a.created_at))
-    .slice(0, limit);
+  return adminListSorted<AiExtractionLog>("ai_extraction_logs", limit);
 }
 
 export async function adminListAuditLogs(limit = 100) {
-  const snap = await getAdminDb().collection("audit_logs").get();
-  return snap.docs
-    .map((doc) => ({ id: doc.id, ...(doc.data() as Omit<AuditLog, "id">) }))
-    .sort((a, b) => b.created_at.localeCompare(a.created_at))
-    .slice(0, limit);
+  return adminListSorted<AuditLog>("audit_logs", limit);
 }

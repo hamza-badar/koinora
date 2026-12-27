@@ -1,13 +1,14 @@
 import { Suspense } from "react";
 import { ApprovalsBoard } from "@/components/transactions/approvals-board";
-import { requireProfile } from "@/lib/firebase/auth";
+import { requireProfileWithData } from "@/lib/firebase/auth";
 import { getPendingApprovalsForUser } from "@/lib/firebase/queries";
 
 export const instant = false;
 
 export default async function ApprovalsPage() {
-  const profile = await requireProfile();
-  const pending = await getPendingApprovalsForUser(profile.id);
+  const { data: pending } = await requireProfileWithData(
+    getPendingApprovalsForUser,
+  );
 
   return (
     <div className="space-y-6">

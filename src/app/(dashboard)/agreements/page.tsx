@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireProfile } from "@/lib/firebase/auth";
+import { requireProfileWithData } from "@/lib/firebase/auth";
 import { getAgreementsForUser } from "@/lib/firebase/queries";
 import { formatMoney } from "@/lib/utils/currency";
 import { computeProgressPercent } from "@/lib/calculations/balance";
@@ -12,8 +12,8 @@ import { cn } from "@/lib/utils/cn";
 export const instant = false;
 
 export default async function AgreementsPage() {
-  const profile = await requireProfile();
-  const agreements = await getAgreementsForUser(profile.id);
+  const { profile, data: agreements } =
+    await requireProfileWithData(getAgreementsForUser);
 
   return (
     <div className="space-y-6">

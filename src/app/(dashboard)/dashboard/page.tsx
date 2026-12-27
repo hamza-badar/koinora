@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { getDashboardData } from "@/lib/dashboard/metrics";
-import { requireProfile } from "@/lib/firebase/auth";
+import { requireProfileWithData } from "@/lib/firebase/auth";
 import { formatMoney } from "@/lib/utils/currency";
 import { computeProgressPercent } from "@/lib/calculations/balance";
 import { formatDisplayDate, formatRelative } from "@/lib/utils/dates";
@@ -17,8 +17,7 @@ import { transactionTypeLabel } from "@/lib/utils/labels";
 export const instant = false;
 
 export default async function DashboardPage() {
-  const profile = await requireProfile();
-  const data = await getDashboardData(profile.id);
+  const { profile, data } = await requireProfileWithData(getDashboardData);
   const firstName = profile.full_name.split(" ")[0] ?? "there";
 
   if (data.agreements.length === 0) {

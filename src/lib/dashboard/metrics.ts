@@ -1,33 +1,19 @@
 import "server-only";
 
+import { cache } from "react";
+import { getAgreementsForUser } from "@/lib/firebase/queries";
 import { getAdminDb } from "@/lib/firebase/admin";
 import { addMoney } from "@/lib/utils/currency";
-import type { LendingAgreement, Transaction } from "@/types/database";
+import type { Transaction } from "@/types/database";
 
 function isCountableAgreement(status: string) {
   return status !== "CANCELLED" && status !== "DECLINED";
 }
 
-export async function getDashboardData(userId: string) {
-  const db = getAdminDb();
+/** Deduped per request when multiple dashboard consumers resolve together. */
+export const getDashboardData = cache(async (userId: string) => {
+  const agreements = await getAgreementsForUser(userId);
 
-  const [asLender, asBorrower] = await Promise.all([
-    db.collection("agreements").where("lender_id", "==", userId).get(),
-    db.collection("agreements").where("borrower_id", "==", userId).get(),
-  ]);
-
-  const agreementMap = new Map<string, LendingAgreement>();
-  for (const doc of [...asLender.docs, ...asBorrower.docs]) {
-    agreementMap.set(doc.id, {
-      id: doc.id,
-      ...(doc.data() as Omit<LendingAgreement, "id">),
-    });
-  }
-  const agreements = [...agreementMap.values()].sort((a, b) =>
-    b.updated_at.localeCompare(a.updated_at),
-  );
-
-  // Skip cancelled/declined agreements for transaction fan-out queries
   const liveAgreementIds = agreements
     .filter((a) => isCountableAgreement(a.status))
     .map((a) => a.id)
@@ -36,7 +22,7 @@ export async function getDashboardData(userId: string) {
   let pendingApprovals: Transaction[] = [];
 
   if (liveAgreementIds.length) {
-    const pendingSnap = await db
+    const pendingSnap = await getAdminDb()
       .collection("transactions")
       .where("agreement_id", "in", liveAgreementIds)
       .where("approval_status", "==", "PENDING_CONFIRMATION")
@@ -100,4 +86,4 @@ export async function getDashboardData(userId: string) {
     pendingApprovals,
     recentAgreements: agreements.slice(0, 8),
   };
-}
+});
